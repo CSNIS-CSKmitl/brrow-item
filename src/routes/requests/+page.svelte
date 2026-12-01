@@ -236,7 +236,7 @@
                   <button type="button" class="text-xs font-bold text-[#778078]" on:click={() => editingId = ''}>ยกเลิก</button>
                 </div>
                 <label>อาจารย์ผู้รับทราบ
-                  <select bind:value={editForm.teacher} required>
+                  <select bind:value={editForm.teacher} required={$userType !== 'teachers'}>
                     <option value="">เลือก อจ.</option>
                     {#each $teachers as teacher}
                       <option value={teacher.id}>{teacher.name ? `${teacher.name}${teacher.email ? ` (${teacher.email})` : ''}` : (teacher.email || teacher.id)}</option>
