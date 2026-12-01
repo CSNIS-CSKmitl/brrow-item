@@ -196,6 +196,8 @@
   }
 
   // Return flow
+  let confirmReturnRequest = null;
+
   async function handleReturnLoan(request) {
     if (returningId || request.status !== 'approved') return;
     returnError = '';
@@ -204,6 +206,8 @@
       await markLoanReturned(request.id);
       await loadRequests();
       lastUpdated = new Date().toISOString();
+      confirmReturnRequest = null;
+      toastMessage.set({ type: 'success', text: 'บันทึกการรับคืนอุปกรณ์เรียบร้อยแล้ว' });
     } catch (error) {
       returnError = error?.response?.message || 'บันทึกการคืนของไม่สำเร็จ';
     } finally {
@@ -784,7 +788,7 @@
                   variant="outline"
                   size="sm"
                   disabled={!!returningId}
-                  on:click={() => handleReturnLoan(request)}
+                  on:click={() => (confirmReturnRequest = request)}
                 >
                   <RotateCcw size={15} />
                   {returningId === request.id ? 'กำลังบันทึก...' : 'คืนของแล้ว'}
@@ -1233,5 +1237,41 @@
         </button>
       </div>
     </form>
+  </div>
+{/if}
+
+{#if confirmReturnRequest}
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[1px]">
+    <div class="w-full max-w-md rounded-2xl border border-[#e4e5de] bg-white p-6 shadow-xl">
+      <h3 class="text-lg font-bold text-ink">ยืนยันการรับคืนอุปกรณ์</h3>
+      <p class="mt-2 text-sm text-[#546056]">
+        ยืนยันว่าได้รับคืนอุปกรณ์จาก <b class="text-ink">{confirmReturnRequest.borrowerName || '-'}</b> เรียบร้อยแล้วใช่หรือไม่?
+      </p>
+      {#if returnError}
+        <p class="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700">
+          {returnError}
+        </p>
+      {/if}
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={!!returningId}
+          on:click={() => {
+            confirmReturnRequest = null;
+            returnError = '';
+          }}
+        >
+          ยกเลิก
+        </Button>
+        <Button
+          size="sm"
+          disabled={!!returningId}
+          on:click={() => handleReturnLoan(confirmReturnRequest)}
+        >
+          {returningId === confirmReturnRequest.id ? 'กำลังบันทึก...' : 'ยืนยันรับคืนแล้ว'}
+        </Button>
+      </div>
+    </div>
   </div>
 {/if}
