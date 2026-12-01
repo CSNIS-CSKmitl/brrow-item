@@ -27,10 +27,10 @@
   // --- Loan Requests / Approvals State ---
   const labels = {
     pending_teacher: 'รอ อจ. รับทราบ',
-    pending_caretaker: 'รอผู้ดูแลอนุมัติ',
-    approved: 'อนุมัติแล้ว',
+    pending_caretaker: 'รอเจ้าหน้าที่รับทราบ',
+    approved: 'เจ้าหน้าที่รับทราบแล้ว',
     returned: 'คืนแล้ว',
-    rejected: 'ไม่อนุมัติ',
+    rejected: 'ของหมด',
   };
 
   const initialDashboard = getAdminDashboardState();
@@ -145,8 +145,8 @@
   }
 
   function statusLabel(request) {
-    if (request.status === 'rejected' && request.teacherComment) return 'อาจารย์ไม่อนุมัติ';
-    if (request.status === 'rejected' && request.adminComment) return 'ผู้ดูแลไม่อนุมัติ';
+    if (request.status === 'rejected' && request.teacherComment) return 'อาจารย์ไม่รับทราบ';
+    if (request.status === 'rejected' && request.adminComment) return 'ของหมด';
     return labels[request.status] || request.status;
   }
 
@@ -210,11 +210,11 @@
     }
   }
 
-  // Reject flow
+  // Reject flow (ของหมด)
   function startReject(request) {
     rejectingId = request.id;
     approvingId = '';
-    rejectComment = '';
+    rejectComment = 'ของหมด';
     rejectError = '';
   }
   function cancelReject() {
@@ -223,18 +223,15 @@
     rejectError = '';
   }
   async function confirmReject(request) {
-    if (!rejectComment.trim()) {
-      rejectError = 'กรุณาระบุเหตุผลที่ไม่อนุมัติ';
-      return;
-    }
+    const reason = rejectComment.trim() || 'ของหมด';
     rejectError = '';
     try {
-      await updateLoanStatus(request.id, 'rejected', rejectComment);
+      await updateLoanStatus(request.id, 'rejected', reason);
       await loadRequests();
       lastUpdated = new Date().toISOString();
       cancelReject();
     } catch (error) {
-      rejectError = error?.response?.message || 'บันทึกการไม่อนุมัติไม่สำเร็จ';
+      rejectError = error?.response?.message || 'บันทึกสถานะของหมดไม่สำเร็จ';
     }
   }
 
@@ -494,7 +491,7 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-3 text-xs text-[#737d75]">
-        <span>รออนุมัติ <b class="text-blue-700">{pendingRequests.length}</b></span>
+        <span>รอเจ้าหน้าที่รับทราบ <b class="text-blue-700">{pendingRequests.length}</b></span>
         <span>·</span>
         <span>รอนัดรับ <b class="text-indigo-700">{pendingPickupRequests.length}</b></span>
         <span>·</span>
@@ -518,7 +515,7 @@
         class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition shadow-xs {requestFilter === 'pending' ? 'bg-blue-600 text-white ring-2 ring-blue-600/25' : 'bg-white border border-[#dce3dc] text-[#556157] hover:bg-[#f4f7f4]'}"
         on:click={() => (requestFilter = 'pending')}
       >
-        <span>รอผู้ดูแลอนุมัติ</span>
+        <span>รอเจ้าหน้าที่รับทราบ</span>
         <span class="rounded-full px-2 py-0.5 text-xs font-bold {requestFilter === 'pending' ? 'bg-white/25 text-white' : 'bg-blue-50 text-blue-700'}">
           {pendingRequests.length}
         </span>
@@ -597,7 +594,7 @@
         class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs sm:text-sm font-bold transition shadow-xs {requestFilter === 'rejected' ? 'bg-rose-600 text-white ring-2 ring-rose-600/25' : 'bg-white border border-[#dce3dc] text-[#556157] hover:bg-[#f4f7f4]'}"
         on:click={() => (requestFilter = 'rejected')}
       >
-        <span>ไม่อนุมัติ</span>
+        <span>ของหมด</span>
         <span class="rounded-full px-2 py-0.5 text-xs font-bold {requestFilter === 'rejected' ? 'bg-white/25 text-white' : 'bg-rose-50 text-rose-700'}">
           {rejectedRequests.length}
         </span>
@@ -629,7 +626,7 @@
           <p class="text-base font-bold text-ink">ไม่มีคำขอในหมวดหมู่นี้</p>
           <p class="mt-1 text-xs text-[#7c857e]">
             {requestFilter === 'pending'
-              ? 'ขณะนี้ไม่มีคำขอที่รอผู้ดูแลตรวจสอบและอนุมัติ'
+              ? 'ขณะนี้ไม่มีคำขอที่รอเจ้าหน้าที่รับทราบ'
               : requestFilter === 'pending_teacher'
                 ? 'ขณะนี้ไม่มีคำขอที่รออาจารย์รับทราบ'
                 : requestFilter === 'pending_pickup'
@@ -641,7 +638,7 @@
                     : requestFilter === 'returned'
                       ? 'ยังไม่มีรายการที่ส่งคืนแล้ว'
                       : requestFilter === 'rejected'
-                        ? 'ไม่มีรายการที่ไม่อนุมัติ'
+                        ? 'ไม่มีรายการที่ของหมด'
                         : 'ยังไม่มีประวัติคำขอยืมในระบบ'}
           </p>
           {#if rangeRequests.length > 0}
@@ -736,7 +733,7 @@
               {/if}
               {#if request.status === 'rejected' && request.adminComment}
                 <p class="rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-sm text-rose-800">
-                  <b>เหตุผลที่ไม่อนุมัติ (ผู้ดูแล):</b> {request.adminComment}
+                  <b>หมายเหตุจากเจ้าหน้าที่ (ของหมด):</b> {request.adminComment}
                 </p>
               {/if}
               {#if request.asset_tags || (request.status !== 'rejected' && request.adminComment)}
@@ -770,10 +767,10 @@
             {:else if request.status === 'pending_caretaker'}
               <div class="flex flex-wrap gap-2 self-start">
                 <Button variant="outline" size="sm" on:click={() => startReject(request)}>
-                  <X size={15} /> ไม่อนุมัติ
+                  <X size={15} /> ของหมด
                 </Button>
                 <Button size="sm" on:click={() => startApprove(request)}>
-                  <Check size={15} /> อนุมัติ
+                  <Check size={15} /> เจ้าหน้าที่รับทราบ
                 </Button>
               </div>
             {:else if isActivelyBorrowed(request)}
@@ -809,22 +806,21 @@
               <div class="mt-3 flex gap-2">
                 <Button variant="outline" size="sm" on:click={cancelApprove}>ยกเลิก</Button>
                 <Button size="sm" on:click={() => confirmApprove(request)}>
-                  <Check size={15} /> ยืนยันอนุมัติคำขอนี้
+                  <Check size={15} /> ยืนยันเจ้าหน้าที่รับทราบ
                 </Button>
               </div>
             </div>
           {/if}
 
-          <!-- Inline Form for Rejecting with Reason -->
+          <!-- Inline Form for Out of Stock (ของหมด) -->
           {#if rejectingId === request.id}
             <div transition:slide={{ duration: 200 }} class="mt-4 rounded-xl border border-[#f2cfc9] bg-[#fff8f6] p-4">
               <label class="text-sm font-bold text-ink">
-                เหตุผลที่ไม่อนุมัติคำขอ
+                หมายเหตุเพิ่มเติม (ของหมด)
                 <textarea
                   bind:value={rejectComment}
                   rows="2"
-                  required
-                  placeholder="ระบุเหตุผลให้ผู้ขอยืมทราบอย่างชัดเจน"
+                  placeholder="ระบุรายละเอียดเพิ่มเติม เช่น ของหมดชั่วคราว (ค่าเริ่มต้น: ของหมด)"
                   class="mt-1 w-full rounded-lg border border-[#e5b8b0] p-2.5 text-sm"
                 ></textarea>
               </label>
@@ -834,7 +830,7 @@
               <div class="mt-3 flex gap-2">
                 <Button variant="outline" size="sm" on:click={cancelReject}>ยกเลิก</Button>
                 <Button size="sm" on:click={() => confirmReject(request)}>
-                  <X size={15} /> ยืนยันไม่อนุมัติ
+                  <X size={15} /> ยืนยันของหมด
                 </Button>
               </div>
             </div>
