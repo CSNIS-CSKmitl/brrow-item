@@ -3,6 +3,7 @@
   import { Check, Clock3, History, X } from '@lucide/svelte';
   import Button from '../../lib/components/Button.svelte';
   import LoanItemsList from '../../lib/components/LoanItemsList.svelte';
+  import LoanStepper from '../../lib/components/LoanStepper.svelte';
   import { items as mockItems } from '../../lib/mock-data.js';
   import { items, user, teachers } from '../../lib/stores.js';
   import { getLoanRequests, updateLoanStatus, updateLoanQuantities, isTeacher, pb } from '../../lib/pocketbase.js';
@@ -266,6 +267,7 @@
             </div>
 
             <LoanItemsList {request} allItems={$items} />
+            <LoanStepper {request} />
             <p class="text-sm text-[#778078] pt-1">
               กำหนดเวลาคืน: <b class="text-ink">{formatDate(request.dueDate)}</b> · อีเมล: {request.email}
             </p>

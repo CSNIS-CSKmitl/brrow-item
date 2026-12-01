@@ -1,0 +1,84 @@
+<script>
+  export let request;
+
+  $: isRejected = request?.status === 'rejected';
+  $: isCancelled = request?.status === 'cancelled';
+  $: isPickedUp = request?.pickup_status === 'picked_up';
+
+  // 0: ส่งคำขอ, 1: อจ. รับทราบ, 2: ผู้ดูแลอนุมัติ, 3: รับอุปกรณ์, 4: คืนแล้ว
+  $: currentStep = (() => {
+    if (request?.status === 'pending_teacher') return 1;
+    if (request?.status === 'pending_caretaker') return 2;
+    if (request?.status === 'approved') return isPickedUp ? 4 : 3;
+    if (request?.status === 'returned') return 5;
+    if (isRejected) return request?.teacherComment ? 1 : 2;
+    return 1;
+  })();
+
+  $: nextActionText = (() => {
+    if (isRejected) {
+      return request?.teacherComment ? 'อาจารย์ไม่อนุมัติคำขอนี้' : 'ผู้ดูแลไม่อนุมัติคำขอนี้';
+    }
+    if (isCancelled) return 'ผู้ยืมยกเลิกคำขอแล้ว';
+    if (request?.status === 'pending_teacher') return 'รออาจารย์ที่ปรึกษากดรับทราบคำขอ';
+    if (request?.status === 'pending_caretaker') return 'รอผู้ดูแลตรวจสอบจำนวนและกดอนุมัติ';
+    if (request?.status === 'approved' && request?.pickup_status === 'pending_caretaker_confirm') {
+      return 'ผู้ยืมเสนอเวลารับแล้ว — รอผู้ดูแลยืนยันเวลา';
+    }
+    if (request?.status === 'approved' && request?.pickup_status === 'confirmed') {
+      return 'ยืนยันเวลานัดรับแล้ว — รอผู้ยืมมารับอุปกรณ์และผู้ดูแลกดบันทึกรับของ';
+    }
+    if (request?.status === 'approved' && request?.pickup_status === 'reschedule_requested') {
+      return 'ขอเปลี่ยนเวลานัดรับ — รอผู้ยืมเลือกวันและเวลาใหม่';
+    }
+    if (request?.status === 'approved' && !isPickedUp) {
+      return 'อนุมัติแล้ว — รอผู้ยืมเลือกวันและเวลานัดรับอุปกรณ์';
+    }
+    if (request?.status === 'approved' && isPickedUp) {
+      return 'กำลังยืมอยู่ — รอผู้ยืมนำมาคืนและผู้ดูแลกดยืนยันรับคืน';
+    }
+    if (request?.status === 'returned') return 'คืนอุปกรณ์เรียบร้อยแล้ว';
+    return '-';
+  })();
+
+  const steps = ['ส่งคำขอ', 'อจ. รับทราบ', 'ผู้ดูแลอนุมัติ', 'รับอุปกรณ์', 'คืนแล้ว'];
+</script>
+
+<div class="mt-3 rounded-xl border border-[#e4e5de] bg-[#fafbf9] p-3">
+  <div class="flex items-center justify-between gap-1">
+    {#each steps as label, idx}
+      {@const done = idx < currentStep && !isRejected && !isCancelled}
+      {@const active = idx === currentStep}
+      <div class="flex flex-1 items-center gap-1.5 min-w-0">
+        <div class="flex flex-col items-center gap-1 shrink-0">
+          <span
+            class="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold transition
+              {isRejected && active
+                ? 'bg-rose-600 text-white'
+                : isCancelled && active
+                  ? 'bg-slate-500 text-white'
+                  : done
+                    ? 'bg-emerald-600 text-white'
+                    : active
+                      ? 'bg-amber-500 text-white ring-2 ring-amber-200'
+                      : 'bg-[#e4e5de] text-[#7c857e]'}"
+          >
+            {done ? '✓' : idx + 1}
+          </span>
+          <span
+            class="text-[11px] truncate {active ? 'text-ink font-bold' : 'font-medium text-[#778078]'}"
+          >
+            {label}
+          </span>
+        </div>
+        {#if idx < steps.length - 1}
+          <div class="h-0.5 flex-1 mb-4 {done ? 'bg-emerald-500' : 'bg-[#e4e5de]'}"></div>
+        {/if}
+      </div>
+    {/each}
+  </div>
+
+  <div class="mt-2 border-t border-[#eceee8] pt-2 text-xs font-semibold text-[#4a544c]">
+    สถานะถัดไป: <span class="text-ink">{nextActionText}</span>
+  </div>
+</div>

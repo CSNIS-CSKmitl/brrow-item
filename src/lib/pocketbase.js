@@ -597,15 +597,20 @@ export async function requestPickupReschedule(id, note = "") {
   return updated;
 }
 
-export async function markLoanPickedUp(id) {
+export async function markLoanPickedUp(id, receiverName = "") {
   if (!isAdmin()) {
     throw new Error("เฉพาะผู้ดูแลระบบเท่านั้นที่บันทึกการรับของได้");
   }
+  const payload = {
+    pickup_status: "picked_up",
+  };
+  const trimmedReceiver = String(receiverName || "").trim();
+  if (trimmedReceiver) {
+    payload.caretaker_pickup_note = `ผู้รับแทน: ${trimmedReceiver}`;
+  }
   const updated = await pb.collection("loan_requests").update(
     id,
-    {
-      pickup_status: "picked_up",
-    },
+    payload,
     { expand: "requester,teacher,caretaker,items" },
   );
   triggerLoanNotify(id, "picked_up");

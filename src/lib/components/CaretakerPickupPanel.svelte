@@ -21,6 +21,8 @@
   let busy = false;
   let showRescheduleForm = false;
   let rescheduleNote = '';
+  let isProxyPickup = false;
+  let proxyReceiverName = '';
   let errorMsg = '';
 
   $: pickupStatus = String(request?.pickup_status || '').trim();
@@ -67,10 +69,16 @@
 
   async function handleMarkPickedUp() {
     if (busy) return;
+    if (isProxyPickup && !proxyReceiverName.trim()) {
+      errorMsg = 'กรุณาระบุชื่อผู้มารับแทน';
+      return;
+    }
     busy = true;
     errorMsg = '';
     try {
-      await markLoanPickedUp(request.id);
+      await markLoanPickedUp(request.id, isProxyPickup ? proxyReceiverName.trim() : '');
+      isProxyPickup = false;
+      proxyReceiverName = '';
       toastMessage.set({ type: 'success', text: 'บันทึกการส่งมอบอุปกรณ์เรียบร้อยแล้ว' });
       await onUpdated('บันทึกการส่งมอบอุปกรณ์เรียบร้อยแล้ว');
     } catch (err) {
@@ -171,9 +179,29 @@
           {/if}
         </div>
         {#if canManage}
-          <Button variant="outline" size="sm" disabled={busy} on:click={handleMarkPickedUp}>
-            <PackageCheck size={14} /> {busy ? 'กำลังบันทึก...' : 'บันทึกรับของแล้ว'}
-          </Button>
+          <div class="flex flex-col items-end gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-950 cursor-pointer">
+              <input
+                type="checkbox"
+                bind:checked={isProxyPickup}
+                disabled={busy}
+                class="h-3.5 w-3.5 rounded border-emerald-400 text-emerald-700"
+              />
+              มารับแทนเจ้าตัว
+            </label>
+            {#if isProxyPickup}
+              <input
+                type="text"
+                bind:value={proxyReceiverName}
+                disabled={busy}
+                placeholder="ระบุชื่อ-นามสกุลผู้รับแทน"
+                class="w-56 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs text-ink"
+              />
+            {/if}
+            <Button variant="outline" size="sm" disabled={busy} on:click={handleMarkPickedUp}>
+              <PackageCheck size={14} /> {busy ? 'กำลังบันทึก...' : 'บันทึกรับของแล้ว'}
+            </Button>
+          </div>
         {/if}
       </div>
     {:else if pickupStatus === 'reschedule_requested'}
@@ -188,7 +216,10 @@
       </div>
     {:else if pickupStatus === 'picked_up'}
       <div class="mt-2 rounded-lg border border-teal-200 bg-teal-50/70 px-3 py-2 text-xs text-teal-900">
-        ผู้ยืมมารับอุปกรณ์ ณ {PICKUP_LOCATION} เรียบร้อยแล้ว {#if scheduleText !== '-'}({scheduleText}){/if}
+        <p>ผู้ยืมมารับอุปกรณ์ ณ {PICKUP_LOCATION} เรียบร้อยแล้ว {#if scheduleText !== '-'}({scheduleText}){/if}</p>
+        {#if request.caretaker_pickup_note}
+          <p class="mt-0.5 font-semibold text-teal-800">{request.caretaker_pickup_note}</p>
+        {/if}
       </div>
     {:else}
       <p class="mt-2 text-xs text-[#6f7870]">
