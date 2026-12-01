@@ -1,6 +1,6 @@
 import { redirect } from "@sveltejs/kit";
 import { get } from "svelte/store";
-import { pb, establishServerSession } from "../lib/pocketbase.js";
+import { pb, establishServerSession, isTeacher } from "../lib/pocketbase.js";
 import { loadAll, user, userType, canAdmin } from "../lib/stores.js";
 
 export const ssr = false;
@@ -63,13 +63,14 @@ export async function load({ url }) {
     throw redirect(307, target);
   }
 
+  const isTeacherUser = isTeacher(currentUser);
   const guardFailed =
-    (cleanPath === "/approvals" && !(currentRole === "teachers" || isAdmin)) ||
+    (cleanPath === "/approvals" && !isTeacherUser) ||
     (cleanPath === "/admin" && !isAdmin);
 
   const guardMessage = guardFailed
     ? cleanPath === "/approvals"
-      ? "หน้านี้สำหรับอาจารย์และผู้ดูแลระบบเท่านั้น"
+      ? "หน้านี้สำหรับอาจารย์ผู้รับทราบคำขอเท่านั้น (ผู้ดูแลระบบสามารถจัดการคำขอทั้งหมดได้ที่หน้า แอดมิน)"
       : "หน้านี้สำหรับผู้ดูแลระบบเท่านั้น"
     : "";
 

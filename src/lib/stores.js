@@ -5,6 +5,7 @@ import {
   getUserType,
   isSuperadmin,
   isAdmin,
+  isTeacher,
   getItems,
   getTeachers,
   createLoanRequest,
@@ -22,9 +23,10 @@ export const user = writable(pb.authStore.record);
 export const authReady = writable(false);
 export const userType = derived(user, ($user) => getUserType($user));
 export const canAdmin = derived(user, ($user) => isAdmin($user));
+export const canApprove = derived(user, ($user) => isTeacher($user));
 export const isTeacherOrAdmin = derived(
   user,
-  ($user) => isAdmin($user) || getUserType($user) === "teachers",
+  ($user) => isAdmin($user) || isTeacher($user),
 );
 export const isSuperadminUser = derived(user, ($user) => isSuperadmin($user));
 

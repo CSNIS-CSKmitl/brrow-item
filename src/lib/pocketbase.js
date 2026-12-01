@@ -171,6 +171,12 @@ export function isAdmin(record = pb.authStore.record) {
   );
 }
 
+export function isTeacher(record = pb.authStore.record) {
+  if (!record) return false;
+  const roles = getUserRoles(record);
+  return roles.includes("teachers") || roles.includes("teacher");
+}
+
 export function getUserType(record = pb.authStore.record) {
   if (!record) return "";
   const roles = getUserRoles(record);
@@ -333,15 +339,16 @@ export async function getMyLoanRequests() {
   });
 }
 
-export async function updateLoanStatus(id, status, comment = "") {
+export async function updateLoanStatus(id, status, comment = "", options = {}) {
   if (status === "returned" && !isAdmin()) {
     throw new Error("เฉพาะผู้ดูแลระบบเท่านั้นที่บันทึกการคืนของได้");
   }
   const user = pb.authStore.record?.id;
   const data = { status, updated_by: user || undefined };
   const trimmed = comment ? comment.trim() : "";
+  const isTeacherAction = Boolean(options?.asTeacher) || getUserType() === "teachers";
 
-  if (getUserType() === "teachers") {
+  if (isTeacherAction) {
     // อาจารย์ใส่เหตุผลเฉพาะตอนไม่รับทราบ (rejected) เท่านั้น
     // ตอนรับทราบ (pending_caretaker) ไม่ต้องมีเหตุผล และกฎ PocketBase ไม่อนุญาตให้แก้ teacherComment
     if (status === "rejected" && trimmed) {

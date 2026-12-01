@@ -13,7 +13,7 @@
   import {
     user,
     canAdmin,
-    isTeacherOrAdmin,
+    canApprove,
     selectedItems,
     panelOpen,
     teachers,
@@ -57,7 +57,7 @@
       onOpenLoans={() => ($panelOpen = true)}
       onLogout={handleLogout}
       canAdmin={$canAdmin}
-      canApprove={$isTeacherOrAdmin}
+      canApprove={$canApprove}
       {path}
     />
   {/if}

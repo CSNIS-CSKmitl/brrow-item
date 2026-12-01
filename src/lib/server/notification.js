@@ -135,7 +135,11 @@ export async function sendLoanNotificationEmail(
   const from =
     smtpEnv.SMTP_FROM || `CS-KMITL Borrowly <${smtpEnv.SMTP_USER}>`;
   const origin = smtpEnv.ORIGIN || "https://req.cskmitl.com";
-  const approvalsUrl = `${origin.replace(/\/$/, "")}/approvals`;
+  const isCaretakerRoute =
+    event === "teacher_approved" ||
+    event === "pickup_proposed" ||
+    requestRecord?.status === "pending_caretaker";
+  const approvalsUrl = `${origin.replace(/\/$/, "")}/${isCaretakerRoute ? "admin" : "approvals"}`;
 
   const borrowerName = requestRecord?.borrowerName || "-";
   const borrowerEmail = requestRecord?.email || "-";
