@@ -187,16 +187,6 @@
               <h2 class="mt-1 text-lg font-bold text-ink">ของที่ขอยืม</h2>
             </div>
             <div class="flex items-center gap-2">
-              {#if $userType !== 'teachers'}
-                <button
-                  type="button"
-                  class="inline-flex items-center gap-1.5 rounded-lg border border-[#c9d2c8] bg-white px-3 py-1 text-xs font-bold text-[#5c685e] hover:bg-[#edf2ed] transition shadow-xs"
-                  title="ดาวน์โหลดคำขอนี้เป็นไฟล์ CSV"
-                  on:click={() => exportSingleRequestToCSV(request, $items)}
-                >
-                  <Download size={13} class="text-[var(--accent-ink)]" /> Export CSV
-                </button>
-              {/if}
               <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold {getStatusBadgeClass(request.status)}">
                 <span class="h-1.5 w-1.5 rounded-full {getStatusDotClass(request.status)}"></span>
                 {statusLabel(request)}
