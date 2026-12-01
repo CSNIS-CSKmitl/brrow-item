@@ -5,6 +5,7 @@
   import Button from '../../lib/components/Button.svelte';
   import AdminStats from '../../lib/components/AdminStats.svelte';
   import LoanItemsList from '../../lib/components/LoanItemsList.svelte';
+  import LoanStepper from '../../lib/components/LoanStepper.svelte';
   import CaretakerPickupPanel from '../../lib/components/CaretakerPickupPanel.svelte';
   import { items as mockItems } from '../../lib/mock-data.js';
   import { items, user, teachers, toastMessage, loadItems } from '../../lib/stores.js';
@@ -694,6 +695,7 @@
               </div>
 
               <LoanItemsList {request} allItems={$items} />
+              <LoanStepper {request} />
               <p class="text-sm text-[#778078] pt-1">
                 กำหนดเวลาคืน: <b class="text-ink">{formatDateTime(request.dueDate)}</b> · อีเมล: {request.email}
               </p>
