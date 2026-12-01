@@ -696,8 +696,11 @@
 
               <LoanItemsList {request} allItems={$items} />
               <LoanStepper {request} />
-              <p class="text-sm text-[#778078] pt-1">
-                กำหนดเวลาคืน: <b class="text-ink">{formatDateTime(request.dueDate)}</b> · อีเมล: {request.email}
+              <p class="pt-1.5 text-base font-semibold text-[#4a544c]">
+                กำหนดเวลาคืน: <b class="text-lg font-extrabold text-ink">{formatDateTime(request.dueDate)}</b>
+              </p>
+              <p class="text-sm text-[#778078]">
+                อีเมล: {request.email}
               </p>
               {#if request.approvedAt}
                 <p class="text-sm text-emerald-800">
