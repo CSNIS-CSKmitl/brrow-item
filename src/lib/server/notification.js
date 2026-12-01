@@ -477,3 +477,68 @@ export async function sendBorrowerStatusEmail(
     return false;
   }
 }
+
+/**
+ * Sends a due-date reminder email to the borrower when a borrowed item is due within 24 hours or overdue.
+ */
+export async function sendDueReminderEmail(
+  { to, requestRecord, isOverdue = false },
+  smtpEnv = process.env,
+) {
+  if (!to) return false;
+
+  const transporter = getTransporter(smtpEnv);
+  if (!transporter) {
+    console.warn(
+      "[Borrowly Notification] SMTP is not configured (SMTP_HOST/SMTP_USER missing). Skipping due reminder.",
+    );
+    return false;
+  }
+
+  const from =
+    smtpEnv.SMTP_FROM || `CS-KMITL Borrowly <${smtpEnv.SMTP_USER}>`;
+  const origin = (smtpEnv.ORIGIN || "https://req.cskmitl.com").replace(/\/$/, "");
+  const requestsUrl = `${origin}/requests`;
+  const borrowerName = requestRecord?.borrowerName || "-";
+  const dueDateLabel = formatDateBangkok(requestRecord?.dueDate);
+
+  const subject = sanitizeHeader(
+    isOverdue
+      ? `[Borrowly] แจ้งเตือนเกินกำหนดคืนอุปกรณ์ (กำหนดคืน ${dueDateLabel})`
+      : `[Borrowly] แจ้งเตือนใกล้ครบกำหนดคืนอุปกรณ์ (กำหนดคืน ${dueDateLabel})`,
+  );
+
+  const text = [
+    `เรียน ${borrowerName}`,
+    "",
+    isOverdue
+      ? `รายการยืมอุปกรณ์ของคุณเกินกำหนดคืนแล้ว (กำหนดคืน: ${dueDateLabel})`
+      : `รายการยืมอุปกรณ์ของคุณใกล้ครบกำหนดคืนแล้ว (กำหนดคืน: ${dueDateLabel})`,
+    "กรุณานำอุปกรณ์มาคืน ณ อาคารพระจอมเกล้า ห้อง 713",
+    "",
+    `ตรวจสอบรายการได้ที่: ${requestsUrl}`,
+  ].join("\n");
+
+  const html = `
+    <div style="font-family: 'IBM Plex Sans Thai', Arial, sans-serif; color: #1f2937; line-height: 1.6;">
+      <p>เรียน <strong>${escapeHtml(borrowerName)}</strong></p>
+      <p>${
+        isOverdue
+          ? `รายการยืมอุปกรณ์ของคุณ <strong style="color:#be123c;">เกินกำหนดคืนแล้ว</strong> (กำหนดคืน: <strong>${escapeHtml(dueDateLabel)}</strong>)`
+          : `รายการยืมอุปกรณ์ของคุณ <strong style="color:#b45309;">ใกล้ครบกำหนดคืน</strong> (กำหนดคืน: <strong>${escapeHtml(dueDateLabel)}</strong>)`
+      }</p>
+      <p>กรุณานำอุปกรณ์มาคืน ณ อาคารพระจอมเกล้า ห้อง 713</p>
+      <p><a href="${escapeHtml(requestsUrl)}" style="display:inline-block;padding:10px 16px;background:#28322b;color:#fff;text-decoration:none;border-radius:8px;font-weight:bold;">ดูรายการยืมของคุณ</a></p>
+    </div>
+  `;
+
+  await transporter.sendMail({
+    from,
+    to,
+    subject,
+    text,
+    html,
+  });
+
+  return true;
+}
