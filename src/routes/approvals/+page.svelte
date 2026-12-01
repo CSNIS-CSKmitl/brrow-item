@@ -139,16 +139,6 @@
     }
   }
 
-  async function cancelPendingRequest(request) {
-    if (!window.confirm('ยืนยันยกเลิกคำขอนี้หรือไม่')) return;
-    try {
-      await updateLoanStatus(request.id, 'cancelled', '', { asTeacher: true });
-      await loadApprovalRequests();
-    } catch (error) {
-      alert(error?.response?.message || 'ยกเลิกคำขอไม่สำเร็จ');
-    }
-  }
-
   // Reject flow
   function startReject(request) {
     rejectingId = request.id;
@@ -341,9 +331,6 @@
             <div class="flex flex-wrap gap-2 self-start">
               <Button variant="outline" size="sm" on:click={() => startQuantityEditing(request)}>
                 <Check size={15} /> แก้จำนวน
-              </Button>
-              <Button variant="outline" size="sm" on:click={() => cancelPendingRequest(request)}>
-                <X size={15} /> ยกเลิกคำขอ
               </Button>
               <Button variant="outline" size="sm" on:click={() => startReject(request)}>
                 <X size={15} /> ไม่รับทราบ
