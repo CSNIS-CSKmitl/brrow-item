@@ -36,7 +36,7 @@
 
   const initialDashboard = getAdminDashboardState();
   let requests = initialDashboard.requests;
-  let requestFilter = 'pending'; // 'pending' | 'pending_all' | 'pending_teacher' | 'approved' | 'overdue' | 'returned' | 'rejected' | 'all'
+  let requestFilter = 'all'; // 'pending' | 'pending_all' | 'pending_teacher' | 'approved' | 'overdue' | 'returned' | 'rejected' | 'all'
   let selectedRange = 'all'; // 'today' | '7d' | 'month' | 'year' | 'all'
 
   // Stats Loading / Error / Freshness state
