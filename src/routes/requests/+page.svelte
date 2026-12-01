@@ -4,6 +4,7 @@
   import { items as mockItems } from '../../lib/mock-data.js';
   import Button from '../../lib/components/Button.svelte';
   import LoanItemsList from '../../lib/components/LoanItemsList.svelte';
+  import LoanStepper from '../../lib/components/LoanStepper.svelte';
   import BorrowerPickupPanel from '../../lib/components/BorrowerPickupPanel.svelte';
   import { items, teachers, userType, toastMessage } from '../../lib/stores.js';
   import { getMyLoanRequests, updateMyLoanRequest, cancelLoanRequest, pb } from '../../lib/pocketbase.js';
@@ -206,7 +207,7 @@
           <div class="mt-4 rounded-xl bg-[#f5f7f3] p-4">
             <LoanItemsList {request} allItems={$items} />
             <p class="mt-3 text-sm text-[#778078]">อาจารย์ผู้รับทราบ: <b class="text-ink">{teacherName(request)}</b></p>
-            <p class="mt-1 text-sm text-[#778078]">กำหนดเวลาคืน: <b class="text-ink">{formatDate(request.dueDate)}</b></p>
+            <p class="mt-1.5 text-base font-semibold text-[#4a544c]">กำหนดเวลาคืน: <b class="text-lg font-extrabold text-ink">{formatDate(request.dueDate)}</b></p>
             {#if request.approvedAt}
               <p class="mt-1 text-sm text-emerald-800">อนุมัติเมื่อ: <b class="text-ink">{formatDate(request.approvedAt)}</b></p>
             {/if}
@@ -287,19 +288,7 @@
               {/if}
             </div>
           {:else}
-            <div class="mt-6 grid gap-3 md:grid-cols-3">
-              {#each steps as step, index}
-                <div class="flex items-start gap-3">
-                  <div class="grid h-8 w-8 shrink-0 place-items-center rounded-full font-bold text-xs {index < currentStep ? 'bg-emerald-600 text-white shadow-xs' : index === currentStep ? (currentStep === 0 ? 'bg-amber-500 text-white shadow-xs ring-4 ring-amber-100' : currentStep === 1 ? 'bg-blue-600 text-white shadow-xs ring-4 ring-blue-100' : 'bg-emerald-600 text-white shadow-xs ring-4 ring-emerald-100') : 'bg-[#e8ece7] text-[#89938b]'}">
-                    {#if index < currentStep}<Check size={16}/>{:else}{index + 1}{/if}
-                  </div>
-                  <div>
-                    <p class="text-sm font-bold {index <= currentStep ? 'text-ink' : 'text-[#9aa19b]'}">{step.label}</p>
-                    <p class="mt-1 text-xs text-[#89938b]">{index < currentStep ? 'เสร็จแล้ว' : index === currentStep ? 'กำลังดำเนินการ' : 'รอดำเนินการ'}</p>
-                  </div>
-                </div>
-              {/each}
-            </div>
+            <LoanStepper {request} />
           {/if}
         </article>
       {/each}
