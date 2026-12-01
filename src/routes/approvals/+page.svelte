@@ -276,7 +276,7 @@
                 อนุมัติเมื่อ: <b>{formatDate(request.approvedAt)}</b>
               </p>
             {/if}
-            <p class="text-xs text-[#9aa29b]">ผู้ส่งคำขอ: {request.expand?.requester?.name || request.borrowerName || '-'} · วันที่สร้าง: {formatDate(request.created)}</p>
+            <p class="text-xs text-[#9aa29b]">ผู้ส่งคำขอ: {request.expand?.requester?.name || request.borrowerName || '-'}</p>
             {#if (request.status === 'approved' || request.status === 'returned') && (request.caretaker || request.approved_by)}
               <p class="text-sm text-emerald-800">
                 อนุมัติโดย: <b>{request.expand?.caretaker?.name || request.expand?.approved_by?.name || request.expand?.caretaker?.email || request.caretaker}</b>
