@@ -217,8 +217,8 @@
     {:else if pickupStatus === 'picked_up'}
       <div class="mt-2 rounded-lg border border-teal-200 bg-teal-50/70 px-3 py-2 text-xs text-teal-900">
         <p>ผู้ยืมมารับอุปกรณ์ ณ {PICKUP_LOCATION} เรียบร้อยแล้ว {#if scheduleText !== '-'}({scheduleText}){/if}</p>
-        {#if request.caretaker_pickup_note}
-          <p class="mt-0.5 font-semibold text-teal-800">{request.caretaker_pickup_note}</p>
+        {#if request.pickup_receiver_name}
+          <p class="mt-0.5 font-semibold text-teal-800">ผู้รับแทน: {request.pickup_receiver_name}</p>
         {/if}
       </div>
     {:else}

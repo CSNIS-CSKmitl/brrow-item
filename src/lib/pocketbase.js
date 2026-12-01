@@ -606,7 +606,7 @@ export async function markLoanPickedUp(id, receiverName = "") {
   };
   const trimmedReceiver = String(receiverName || "").trim();
   if (trimmedReceiver) {
-    payload.caretaker_pickup_note = `ผู้รับแทน: ${trimmedReceiver}`;
+    payload.pickup_receiver_name = trimmedReceiver;
   }
   const updated = await pb.collection("loan_requests").update(
     id,
