@@ -180,24 +180,6 @@
         </div>
         {#if canManage}
           <div class="flex flex-col items-end gap-2">
-            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-950 cursor-pointer">
-              <input
-                type="checkbox"
-                bind:checked={isProxyPickup}
-                disabled={busy}
-                class="h-3.5 w-3.5 rounded border-emerald-400 text-emerald-700"
-              />
-              มารับแทนเจ้าตัว
-            </label>
-            {#if isProxyPickup}
-              <input
-                type="text"
-                bind:value={proxyReceiverName}
-                disabled={busy}
-                placeholder="ระบุชื่อ-นามสกุลผู้รับแทน"
-                class="w-56 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-xs text-ink"
-              />
-            {/if}
             <Button variant="outline" size="sm" disabled={busy} on:click={handleMarkPickedUp}>
               <PackageCheck size={14} /> {busy ? 'กำลังบันทึก...' : 'บันทึกรับของแล้ว'}
             </Button>
