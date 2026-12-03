@@ -4,6 +4,13 @@
   import { ArrowRight, CalendarDays, Check, Trash2, X } from '@lucide/svelte';
   import Button from './Button.svelte';
   import { canAdmin } from '../stores.js';
+  import {
+    MORNING_SLOTS,
+    AFTERNOON_SLOTS,
+    getTodayBangkokDateStr,
+    getNextWeekdayDateStr,
+    isValidPickupDate,
+  } from '../pickup.js';
   export let selectedItems = [];
   export let open = false;
   export let onClose = () => {};
@@ -19,6 +26,10 @@
   let dueDate = '';
   let note = '';
   let quantities = {};
+  let pickupDate = getNextWeekdayDateStr();
+  let pickupSlot = '';
+  $: todayBangkok = getTodayBangkokDateStr();
+  $: pickupDateValid = isValidPickupDate(pickupDate, todayBangkok);
 
   $: quantities = Object.fromEntries(selectedItems.map((item) => [item.id, Math.min(Math.max(1, Number(quantities[item.id]) || 1), Math.max(1, Number(item.available) || 1))]));
 
@@ -138,6 +149,44 @@
           </label>
         {/if}
 
+        <div class="rounded-xl border border-[#dbe5dc] bg-[#f8faf8] p-3.5 space-y-3">
+          <div class="text-sm font-bold text-ink">
+            วันและเวลานัดรับอุปกรณ์ <span class="text-rose-500">*</span>
+            <p class="text-xs font-normal text-[#6f7870] mt-0.5">เลือกวันทำการ (จันทร์–ศุกร์) และช่วงเวลารับของ ณ ห้อง 713</p>
+          </div>
+          <label class="block">
+            <span class="text-xs font-semibold text-[#546056]">วันที่นัดรับ</span>
+            <input
+              type="date"
+              min={todayBangkok}
+              bind:value={pickupDate}
+              class="mt-1 w-full rounded-lg border border-[#c4d6c5] bg-white px-3 py-2 text-sm"
+            />
+            {#if pickupDate && !pickupDateValid}
+              <p class="mt-1 text-xs font-semibold text-rose-600">กรุณาเลือกวันทำการ (จันทร์–ศุกร์) ตั้งแต่วันนี้เป็นต้นไป</p>
+            {/if}
+          </label>
+          <label class="block">
+            <span class="text-xs font-semibold text-[#546056]">ช่วงเวลาที่สะดวกรับ</span>
+            <select
+              bind:value={pickupSlot}
+              class="mt-1 w-full rounded-lg border border-[#c4d6c5] bg-white px-3 py-2 text-sm"
+            >
+              <option value="">-- เลือกช่วงเวลานัดรับ --</option>
+              <optgroup label="ช่วงเช้า (09:00 - 12:00 น.)">
+                {#each MORNING_SLOTS as slot}
+                  <option value={slot}>{slot} น.</option>
+                {/each}
+              </optgroup>
+              <optgroup label="ช่วงบ่าย (13:00 - 16:00 น.)">
+                {#each AFTERNOON_SLOTS as slot}
+                  <option value={slot}>{slot} น.</option>
+                {/each}
+              </optgroup>
+            </select>
+          </label>
+        </div>
+
         <label>
           วันและเวลาที่ต้องการคืน <span class="text-rose-500">*</span>
           <div class="relative mt-2">
@@ -155,8 +204,8 @@
     <div class="border-t border-[#e7e5df] bg-white p-6">
       <Button
         size="lg"
-        disabled={selectedItems.length === 0 || !borrowerName || !borrowerEmail || (!isTeacher && !teacherId) || !dueDate}
-        on:click={() => onSubmit({ dueDate, note, teacher: isTeacher ? '' : teacherId, quantities })}
+        disabled={selectedItems.length === 0 || !borrowerName || !borrowerEmail || (!isTeacher && !teacherId) || !dueDate || !pickupDateValid || !pickupSlot}
+        on:click={() => onSubmit({ dueDate, note, teacher: isTeacher ? '' : teacherId, quantities, pickup_date: pickupDate, pickup_slot: pickupSlot })}
       >
         {isTeacher ? 'ส่งคำขอถึงผู้ดูแล (รออนุมัติ)' : 'ส่งคำขอยืม (ให้อาจารย์รับทราบ)'} <ArrowRight size={17}/>
       </Button>

@@ -232,6 +232,8 @@ export async function createLoanRequest({
   dueDate,
   note,
   teacher,
+  pickup_date,
+  pickup_slot,
 }) {
   const currentUser = pb.authStore.record;
   const currentUserType = getUserType(currentUser);
@@ -258,6 +260,13 @@ export async function createLoanRequest({
     // ถ้า role เป็น นักศึกษา ให้ส่งไปรอ อาจารย์รับทราบก่อน แล้วค่อยไปรอ caretaker อนุมัติ
     teacher: isDirectToCaretaker ? currentUser?.id : teacher,
     status: isDirectToCaretaker ? "pending_caretaker" : "pending_teacher",
+    ...(pickup_date && pickup_slot
+      ? {
+          pickup_date,
+          pickup_slot,
+          pickup_status: "pending_caretaker_confirm",
+        }
+      : {}),
   };
 
   // ทุก role ต้องรอ caretaker (superadmin) อนุมัติก่อนเสมอ ไม่มีการ auto-approve
