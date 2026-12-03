@@ -1,4 +1,5 @@
 <script>
+  import { formatDateTime } from '../csv.js';
   export let request;
 
   $: isRejected = request?.status === 'rejected';
@@ -42,6 +43,14 @@
   })();
 
   const steps = ['ส่งคำขอ', 'อจ. รับทราบ', 'ผู้ดูแลรับทราบ', 'รับอุปกรณ์', 'คืนแล้ว'];
+
+  $: stepSubtexts = [
+    request?.created ? formatDateTime(request.created) : '',
+    request?.expand?.teacher?.name || request?.expand?.teacher?.email || '',
+    request?.approvedAt ? formatDateTime(request.approvedAt) : '',
+    request?.picked_up_at ? formatDateTime(request.picked_up_at) : (request?.pickup_confirmed_at ? formatDateTime(request.pickup_confirmed_at) : ''),
+    request?.returnedAt ? formatDateTime(request.returnedAt) : '',
+  ];
 </script>
 
 <div class="mt-3 rounded-xl border border-[#e4e5de] bg-[#fafbf9] p-3">
@@ -70,6 +79,11 @@
           >
             {label}
           </span>
+          {#if stepSubtexts[idx]}
+            <span class="text-[10px] text-[#7c857e] text-center max-w-[110px] truncate" title={stepSubtexts[idx]}>
+              {stepSubtexts[idx]}
+            </span>
+          {/if}
         </div>
         {#if idx < steps.length - 1}
           <div class="h-0.5 flex-1 mb-4 {done ? 'bg-emerald-500' : 'bg-[#e4e5de]'}"></div>

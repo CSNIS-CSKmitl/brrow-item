@@ -126,7 +126,7 @@
   $: activeStats = localStats;
   $: pendingCount = activeStats.pending;
 
-  $: filteredRequests = filterRequestsByDrilldown(rangeRequests, requestFilter);
+  $: filteredRequests = filterRequestsByDrilldown(rangeRequests, requestFilter).filter((r) => r.status !== 'returned');
 
   function handleRangeChange(nextRange) {
     selectedRange = nextRange;
@@ -247,6 +247,10 @@
     } else {
       exportItemsToCSV($items, 'admin_items_catalog.csv');
     }
+  }
+
+  function exportCompletedCSV() {
+    exportRequestsToCSV(returnedRequests, $items, 'admin_completed_requests.csv');
   }
 
   // --- Items Management State ---
@@ -460,6 +464,17 @@
             {activeMainTab === 'requests' ? `Export คำขอยืม (${filteredRequests.length})` : `Export รายการของ (${$items.length})`}
           </span>
         </button>
+        {#if activeMainTab === 'requests'}
+          <button
+            type="button"
+            class="inline-flex items-center gap-2 rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 text-sm font-semibold text-teal-800 shadow-2xs hover:bg-teal-100 active:scale-[0.97] transition"
+            on:click={exportCompletedCSV}
+            title="ส่งออกรายการที่จบ Flow (คืนแล้ว) เป็นไฟล์ CSV"
+          >
+            <Download size={16} class="text-teal-700" />
+            <span>Export ที่จบ Flow ({returnedRequests.length})</span>
+          </button>
+        {/if}
       </div>
     </div>
 
@@ -513,7 +528,8 @@
 
   <!-- TAB 1: LOAN REQUESTS & APPROVALS -->
   {#if activeMainTab === 'requests'}
-    <!-- Request Filter Tabs (Redesigned: Spacious, high contrast, easy to navigate) -->
+    <!-- Request Filter Tabs (Hidden for now) -->
+    {#if false}
     <div class="mb-6 flex flex-wrap gap-2 sm:gap-2.5">
       <button
         type="button"
@@ -616,6 +632,7 @@
         </span>
       </button>
     </div>
+    {/if}
 
     <!-- Requests List -->
     <div class="space-y-4">
@@ -703,33 +720,11 @@
               <p class="pt-1.5 text-base font-semibold text-[#4a544c]">
                 กำหนดเวลาคืน: <b class="text-lg font-extrabold text-ink">{formatDateTime(request.dueDate)}</b>
               </p>
-              <p class="text-sm text-[#778078]">
-                อีเมล: {request.email}
-              </p>
-              {#if request.approvedAt}
-                <p class="text-sm text-emerald-800">
-                  อนุมัติเมื่อ: <b>{formatDateTime(request.approvedAt)}</b>
-                </p>
-              {/if}
-              <p class="text-xs text-[#9aa29b]">ผู้ส่งคำขอ: {request.expand?.requester?.name || request.borrowerName || '-'}</p>
-              {#if (request.status === 'approved' || request.status === 'returned') && (request.caretaker || request.approved_by)}<p class="text-sm text-emerald-800">อนุมัติโดย: <b>{request.expand?.caretaker?.name || request.expand?.approved_by?.name || request.expand?.caretaker?.email || request.caretaker}</b></p>{/if}
-              {#if request.returnedAt}
-                <p class="text-sm text-teal-800">
-                  คืนของเมื่อ: <b>{formatDateTime(request.returnedAt)}</b>
-                </p>
-              {/if}
-              <p class="text-sm text-[#778078] flex flex-wrap items-center gap-1.5">
-                <span>{teacherDisplay(request).label}:</span>
-                <span class="inline-flex items-center rounded-md bg-[#eef4ee] px-2.5 py-0.5 text-xs font-bold text-[#2d5236] border border-[#d3e3d4]">
-                  {teacherDisplay(request).name}
-                </span>
-              </p>
-              <p class="text-xs text-[#9aa29b]">
-                ส่งคำขอเมื่อ: {formatDateTime(request.created)}
-              </p>
+              <p class="text-sm text-[#778078]">อีเมล: {request.email}</p>
+              <p class="text-sm text-[#778078]">ผู้ส่งคำขอ: {request.expand?.requester?.name || request.borrowerName || '-'}</p>
 
               {#if request.note}
-                <p class="text-sm text-[#666f67] bg-[#f8faf7] p-2.5 rounded-lg border border-[#eef2eb]">
+                <p class="text-base text-[#555e56] bg-[#f8faf7] p-3 rounded-lg border border-[#eef2eb]">
                   <b>หมายเหตุจากผู้ยืม:</b> {request.note}
                 </p>
               {/if}
