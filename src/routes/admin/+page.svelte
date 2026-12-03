@@ -29,7 +29,7 @@
   const labels = {
     pending_teacher: 'รอ อจ. รับทราบ',
     pending_caretaker: 'รอเจ้าหน้าที่รับทราบ',
-    approved: 'เจ้าหน้าที่รับทราบแล้ว',
+    approved: 'เจ้าหน้าที่บันทึกข้อมูลการยืมอุปกรณ์',
     returned: 'คืนแล้ว',
     rejected: 'ของหมด',
   };
