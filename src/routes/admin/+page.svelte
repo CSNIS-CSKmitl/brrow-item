@@ -472,7 +472,7 @@
             title="ส่งออกรายการที่จบ Flow (คืนแล้ว) เป็นไฟล์ CSV"
           >
             <Download size={16} class="text-teal-700" />
-            <span>Export ที่จบ Flow ({returnedRequests.length})</span>
+            <span>ประวัติคำขอ ({returnedRequests.length})</span>
           </button>
         {/if}
       </div>
@@ -508,14 +508,6 @@
             </span>
           </button>
         {/if}
-      </div>
-
-      <div class="flex flex-wrap items-center gap-3 text-xs text-[#737d75]">
-        <span>รอเจ้าหน้าที่รับทราบ <b class="text-blue-700">{pendingRequests.length}</b></span>
-        <span>·</span>
-        <span>รอนัดรับ <b class="text-indigo-700">{pendingPickupRequests.length}</b></span>
-        <span>·</span>
-        <span>กำลังยืม <b class="text-emerald-700">{approvedRequests.length}</b></span>
       </div>
     </div>
   </section>
