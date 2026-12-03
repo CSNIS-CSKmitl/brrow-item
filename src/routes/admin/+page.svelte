@@ -761,13 +761,21 @@
                 <p class="mt-0.5 text-[11px] text-amber-700">คำขอนี้ยังต้องรออาจารย์รับทราบ ผู้ดูแลยังไม่สามารถอนุมัติได้</p>
               </div>
             {:else if request.status === 'pending_caretaker'}
-              <div class="flex flex-wrap gap-2 self-start">
-                <Button variant="outline" size="sm" on:click={() => startReject(request)}>
-                  <X size={15} /> ของหมด
-                </Button>
-                <Button size="sm" on:click={() => startApprove(request)}>
-                  <Check size={15} /> เจ้าหน้าที่รับทราบ
-                </Button>
+              <div class="flex flex-wrap gap-2.5 self-start">
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-base font-bold text-white shadow-sm hover:bg-rose-700 active:scale-[0.98] transition"
+                  on:click={() => startReject(request)}
+                >
+                  <X size={18} /> ของหมด
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-base font-bold text-white shadow-sm hover:bg-emerald-700 active:scale-[0.98] transition"
+                  on:click={() => startApprove(request)}
+                >
+                  <Check size={18} /> เจ้าหน้าที่รับทราบ
+                </button>
               </div>
             {:else if isActivelyBorrowed(request)}
               <div class="flex flex-wrap gap-2 self-start">
