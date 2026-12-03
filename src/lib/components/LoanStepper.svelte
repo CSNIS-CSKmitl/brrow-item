@@ -75,12 +75,12 @@
             {done ? '✓' : idx + 1}
           </span>
           <span
-            class="text-[11px] truncate {active ? 'text-ink font-bold' : 'font-medium text-[#778078]'}"
+            class="text-xs text-center {active ? 'text-ink font-bold' : 'font-medium text-[#778078]'}"
           >
             {label}
           </span>
           {#if stepSubtexts[idx]}
-            <span class="text-[10px] text-[#7c857e] text-center max-w-[110px] truncate" title={stepSubtexts[idx]}>
+            <span class="text-xs text-[#5f6861] text-center leading-snug break-words">
               {stepSubtexts[idx]}
             </span>
           {/if}
