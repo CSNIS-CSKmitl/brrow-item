@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { adminPocketBase } from '../../../../lib/server/pocketbase.js';
+import { AppError, jsonErrorResponse } from '$lib/server/error';
 import { resolveBorrowerEmail, sendDueReminderEmail } from '../../../../lib/server/notification.js';
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -17,9 +18,15 @@ function isAuthorized(request, url) {
   return bearer === secret || querySecret === secret;
 }
 
-export async function GET({ request, url }) {
+export async function GET({ request, url, locals }) {
   if (!isAuthorized(request, url)) {
-    return json({ ok: false, error: 'Unauthorized' }, { status: 401 });
+    return jsonErrorResponse(
+      new AppError('ไม่มีสิทธิ์เรียกใช้งานการแจ้งเตือนกำหนดคืน', {
+        status: 401,
+        code: 'UNAUTHORIZED',
+      }),
+      { requestId: locals.requestId, scope: 'api/loans/remind-due' },
+    );
   }
 
   try {
@@ -68,8 +75,11 @@ export async function GET({ request, url }) {
             await pb.collection('loan_requests').update(rec.id, {
               due_reminder_sent: true,
             });
-          } catch {
-            // Ignore if due_reminder_sent field is not yet added in PocketBase
+          } catch (updateErr) {
+            console.warn(
+              '[api/loans/remind-due] failed to mark due_reminder_sent:',
+              updateErr?.message || updateErr,
+            );
           }
         } else {
           skipped += 1;
@@ -87,9 +97,12 @@ export async function GET({ request, url }) {
       errors,
     });
   } catch (err) {
-    return json(
-      { ok: false, error: err?.message || 'Failed to process due reminders' },
-      { status: 500 },
-    );
+    return jsonErrorResponse(err, {
+      status: 500,
+      code: 'DUE_REMINDER_FAILED',
+      message: 'ไม่สามารถประมวลผลการแจ้งเตือนกำหนดคืนได้',
+      requestId: locals.requestId,
+      scope: 'api/loans/remind-due',
+    });
   }
 }

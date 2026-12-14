@@ -102,7 +102,9 @@ export async function getSessionUser(token) {
           cacheSessionUser(token, user);
           return user;
         }
-      } catch {}
+      } catch (err) {
+        console.warn("[session] fallback user lookup failed:", err?.message || err);
+      }
     }
     return null;
   }

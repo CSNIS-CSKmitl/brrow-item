@@ -1,8 +1,8 @@
 <main class="mx-auto max-w-5xl px-5 py-20 lg:px-8">
   <div class="text-center">
     <p class="eyebrow justify-center">HOW IT WORKS</p>
-    <h1 class="mt-3 text-4xl font-bold text-ink">วิธีใช้งาน Borrowly</h1>
-    <p class="mx-auto mt-4 max-w-xl leading-8 text-[#7c857e]">
+    <h1 class="mt-3 text-4xl font-bold text-foreground">วิธีใช้งาน Borrowly</h1>
+    <p class="mx-auto mt-4 max-w-xl leading-8 text-muted-foreground">
       ยืมของดีจากคนในชุมชนได้ง่าย ๆ ใน 3 ขั้นตอน
     </p>
   </div>

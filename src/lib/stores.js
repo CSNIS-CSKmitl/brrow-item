@@ -1,4 +1,5 @@
 import { writable, derived, get } from "svelte/store";
+import { extractErrorMessage } from "./error.js";
 import { items as mockItems } from "./mock-data.js";
 import {
   pb,
@@ -65,6 +66,7 @@ export async function loadTeachersList() {
     const result = await getTeachers();
     teachers.set(result);
   } catch (e) {
+    console.warn("Load teachers failed", e);
     teachers.set([]);
   }
 }
@@ -104,9 +106,10 @@ export async function submitLoan(form) {
     toastMessage.set({ type: "success", text: "ส่งคำขอเรียบร้อยแล้ว" });
     return true;
   } catch (error) {
-    const msg =
-      error?.response?.message ||
-      "ส่งคำขอไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ PocketBase";
+    const msg = extractErrorMessage(
+      error,
+      "ส่งคำขอไม่สำเร็จ กรุณาตรวจสอบสิทธิ์ PocketBase",
+    );
     toastMessage.set({ type: "error", text: msg });
     throw error;
   }
@@ -179,7 +182,9 @@ async function refreshAndLoad() {
     await establishServerSession({
       token: pb.authStore.token,
       record: pb.authStore.record,
-    }).catch(() => {});
+    }).catch((err) => {
+      console.warn("Server session sync failed:", err);
+    });
   } catch (error) {
     const status = Number(error?.status || 0);
     if (status === 401 || status === 403) {

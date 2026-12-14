@@ -2,12 +2,12 @@
   import { onMount, onDestroy } from 'svelte';
   import { Check, Download, Pencil, X } from '@lucide/svelte';
   import { items as mockItems } from '../../lib/mock-data.js';
-  import Button from '../../lib/components/Button.svelte';
-  import LoanItemsList from '../../lib/components/LoanItemsList.svelte';
-  import LoanStepper from '../../lib/components/LoanStepper.svelte';
-  import BorrowerPickupPanel from '../../lib/components/BorrowerPickupPanel.svelte';
+  import { Button } from '$lib/components/ui';
+  import { LoanItemsList, LoanStepper } from '$lib/components/loans';
+  import { BorrowerPickupPanel } from '$lib/components/pickup';
   import { items, teachers, userType, toastMessage } from '../../lib/stores.js';
   import { getMyLoanRequests, updateMyLoanRequest, cancelLoanRequest, pb } from '../../lib/pocketbase.js';
+  import { extractErrorMessage } from '../../lib/error.js';
   import { exportSingleRequestToCSV, formatDateTime } from '../../lib/csv.js';
   import { getStatusBadgeClass, getStatusDotClass } from '../../lib/status.js';
 
@@ -37,6 +37,7 @@
     try {
       requests = await getMyLoanRequests();
     } catch (e) {
+      console.warn('[requests] loadMyRequests failed:', e);
       requests = [];
     } finally {
       loading = false;
@@ -49,7 +50,9 @@
       unsub = await pb.collection('loan_requests').subscribe('*', () => {
         void loadMyRequests();
       });
-    } catch (e) {}
+    } catch (e) {
+      console.warn('[requests] realtime subscribe failed:', e);
+    }
   });
 
   onDestroy(() => {
@@ -130,7 +133,7 @@
       editingId = '';
       toastMessage.set({ type: 'success', text: 'บันทึกการแก้ไขคำขอยืมเรียบร้อยแล้ว' });
     } catch (error) {
-      editError = error?.response?.message || 'บันทึกการแก้ไขไม่สำเร็จ';
+      editError = extractErrorMessage(error, 'บันทึกการแก้ไขไม่สำเร็จ');
       toastMessage.set({ type: 'error', text: editError });
     } finally {
       saving = false;
@@ -145,7 +148,7 @@
       editingId = '';
       toastMessage.set({ type: 'success', text: 'ยกเลิกคำขอยืมเรียบร้อยแล้ว' });
     } catch (error) {
-      editError = error?.response?.message || 'ยกเลิกคำขอไม่สำเร็จ';
+      editError = extractErrorMessage(error, 'ยกเลิกคำขอไม่สำเร็จ');
       toastMessage.set({ type: 'error', text: editError });
     }
   }
@@ -153,38 +156,38 @@
 
 <main class="mx-auto max-w-5xl px-5 py-12 lg:px-8">
   <div class="mb-8">
-    <h1 class="text-3xl font-bold text-ink">คำขอยืม</h1>
+    <h1 class="text-3xl font-bold text-foreground">คำขอยืม</h1>
   </div>
 
   {#if loading}
     <div class="space-y-4" aria-busy="true" aria-label="กำลังโหลดคำขอยืม">
       {#each Array(3) as _}
-        <div class="rounded-2xl border border-[#e4e5de] bg-white p-6 shadow-xs">
+        <div class="rounded-2xl border border-border bg-card p-6 shadow-xs">
           <div class="flex items-center justify-between gap-4">
             <div class="space-y-2">
-              <div class="h-3 w-36 animate-pulse rounded bg-[#e9ede7]"></div>
-              <div class="h-5 w-48 animate-pulse rounded bg-[#e4e9e2]"></div>
+              <div class="h-3 w-36 animate-pulse rounded bg-muted"></div>
+              <div class="h-5 w-48 animate-pulse rounded bg-muted"></div>
             </div>
-            <div class="h-7 w-28 animate-pulse rounded-full bg-[#eef2ec]"></div>
+            <div class="h-7 w-28 animate-pulse rounded-full bg-muted"></div>
           </div>
-          <div class="mt-4 h-24 animate-pulse rounded-xl bg-[#f3f6f1]"></div>
+          <div class="mt-4 h-24 animate-pulse rounded-xl bg-muted/70"></div>
         </div>
       {/each}
     </div>
   {:else if requests.length === 0}
-    <div class="rounded-2xl border border-dashed border-[#d8d8d0] py-16 text-center text-[#7c857e]">
+    <div class="rounded-2xl border border-dashed border-border py-16 text-center text-muted-foreground">
       ยังไม่มีคำขอยืมของคุณ
-      <a class="mt-4 inline-flex rounded-xl bg-sage px-5 py-3 text-sm font-bold text-white" href="/catalog">ไปเลือกของ</a>
+      <a class="mt-4 inline-flex rounded-xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground" href="/catalog">ไปเลือกของ</a>
     </div>
   {:else}
     <div class="space-y-5">
       {#each requests as request}
         {@const currentStep = stepIndex(request.status)}
-        <article class="rounded-2xl border border-[#e4e5de] bg-white p-5 shadow-sm md:p-6">
+        <article class="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm md:p-6">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p class="text-xs font-bold text-[#89938b]">คำขอเมื่อ {formatDate(request.created)}</p>
-              <h2 class="mt-1 text-lg font-bold text-ink">ของที่ขอยืม</h2>
+              <p class="text-xs font-bold text-muted-foreground">คำขอเมื่อ {formatDate(request.created)}</p>
+              <h2 class="mt-1 text-lg font-bold text-foreground">ของที่ขอยืม</h2>
             </div>
             <div class="flex items-center gap-2">
               <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold {getStatusBadgeClass(request.status)}">
@@ -194,20 +197,20 @@
             </div>
           </div>
 
-          <div class="mt-4 rounded-xl bg-[#f5f7f3] p-4">
+          <div class="mt-4 rounded-xl bg-muted/60 p-4">
             <LoanItemsList {request} allItems={$items} />
-            <p class="mt-3 text-sm text-[#778078]">อาจารย์ผู้รับทราบ: <b class="text-ink">{teacherName(request)}</b></p>
-            <p class="mt-1.5 text-base font-semibold text-[#4a544c]">กำหนดเวลาคืน: <b class="text-lg font-extrabold text-ink">{formatDate(request.dueDate)}</b></p>
+            <p class="mt-3 text-sm text-muted-foreground">อาจารย์ผู้รับทราบ: <b class="text-foreground">{teacherName(request)}</b></p>
+            <p class="mt-1.5 text-base font-semibold text-foreground/80">กำหนดเวลาคืน: <b class="text-lg font-extrabold text-foreground">{formatDate(request.dueDate)}</b></p>
             {#if request.approvedAt}
-              <p class="mt-1 text-sm text-emerald-800">อนุมัติเมื่อ: <b class="text-ink">{formatDate(request.approvedAt)}</b></p>
+              <p class="mt-1 text-sm text-emerald-800">อนุมัติเมื่อ: <b class="text-foreground">{formatDate(request.approvedAt)}</b></p>
             {/if}
-            {#if request.note}<p class="mt-1 text-sm text-[#778078]">หมายเหตุ: {request.note}</p>{/if}
+            {#if request.note}<p class="mt-1 text-sm text-muted-foreground">หมายเหตุ: {request.note}</p>{/if}
             {#if (request.asset_tags || request.adminComment) && request.status !== 'rejected'}
-              <div class="mt-3 rounded-lg bg-[#eef7ee] border border-[#d3e5d3] p-3">
-                <span class="text-xs font-bold text-[var(--accent-ink)]">หมายเลขเครื่อง / MAC Address:</span>
+              <div class="mt-3 rounded-lg bg-secondary border border-border p-3">
+                <span class="text-xs font-bold text-info">หมายเลขเครื่อง / MAC Address:</span>
                 <div class="mt-1 flex flex-wrap items-center gap-1.5">
                   {#each (request.asset_tags || request.adminComment || '').split(',').map((s) => s.trim()).filter(Boolean) as mac}
-                    <span class="inline-flex items-center font-mono text-xs font-bold bg-white border border-[#c6d7c7] px-2.5 py-1 rounded-md text-ink shadow-2xs">
+                    <span class="inline-flex items-center font-mono text-xs font-bold bg-card border border-input px-2.5 py-1 rounded-md text-foreground shadow-2xs">
                       {mac}
                     </span>
                   {/each}
@@ -220,10 +223,10 @@
 
           {#if canEdit(request)}
             {#if editingId === request.id}
-              <form class="mt-4 space-y-4 rounded-xl border border-[#dce5dc] bg-[#fbfcfa] p-4" on:submit|preventDefault={() => saveEditing(request)}>
+              <form class="mt-4 space-y-4 rounded-xl border border-border bg-muted/40 p-4" on:submit|preventDefault={() => saveEditing(request)}>
                 <div class="flex items-center justify-between gap-3">
-                  <p class="text-sm font-bold text-ink">แก้ไขคำขอ</p>
-                  <button type="button" class="text-xs font-bold text-[#778078]" on:click={() => editingId = ''}>ยกเลิก</button>
+                  <p class="text-sm font-bold text-foreground">แก้ไขคำขอ</p>
+                  <button type="button" class="text-xs font-bold text-muted-foreground" on:click={() => editingId = ''}>ยกเลิก</button>
                 </div>
                 <label>อาจารย์ผู้รับทราบ
                   <select bind:value={editForm.teacher} required={$userType !== 'teachers'}>
@@ -242,15 +245,15 @@
                       {@const item = typeof itemOrId === 'object' ? itemOrId : $items.find((entry) => entry.id === itemId)}
                       <label class="flex items-center justify-between gap-3 text-sm">
                         <span>{item?.name || itemName(itemId)}</span>
-                        <input class="w-20 rounded-lg border border-[#c4d6c5] p-2 text-center" type="number" min="1" max={Math.max(1, Number(item?.available) || 99)} bind:value={editForm.quantities[itemId]} />
+                        <input class="w-20 rounded-lg border border-input bg-card p-2 text-center" type="number" min="1" max={Math.max(1, Number(item?.available) || 99)} bind:value={editForm.quantities[itemId]} />
                       </label>
                     {/each}
                   </div>
                 </div>
-                <label>หมายเหตุ <span class="font-normal text-[#9aa19b]">(ไม่บังคับ)</span>
+                <label>หมายเหตุ <span class="font-normal text-muted-foreground">(ไม่บังคับ)</span>
                   <textarea bind:value={editForm.note} rows="3"></textarea>
                 </label>
-                {#if editError}<p class="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-600">{editError}</p>{/if}
+                {#if editError}<p class="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{editError}</p>{/if}
                 <div class="flex gap-2">
                   <Button type="submit" size="sm" disabled={saving || !editForm.teacher || !editForm.dueDate}>
                     {saving ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
@@ -258,18 +261,18 @@
                 </div>
               </form>
             {:else}
-              <button type="button" class="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#c9d2c8] px-3 py-2 text-xs font-bold text-[var(--accent-ink)] hover:bg-[#edf2ed]" on:click={() => startEditing(request)}>
+              <button type="button" class="mt-4 inline-flex items-center gap-2 rounded-lg border border-input px-3 py-2 text-xs font-bold text-info hover:bg-muted" on:click={() => startEditing(request)}>
                 <Pencil size={14}/>แก้ไขคำขอ
               </button>
-              <button type="button" class="ml-2 inline-flex items-center gap-2 rounded-lg border border-rose-200 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-50" on:click={() => cancelRequest(request)}>
+              <button type="button" class="ml-2 inline-flex items-center gap-2 rounded-lg border border-destructive/30 px-3 py-2 text-xs font-bold text-destructive hover:bg-destructive/10" on:click={() => cancelRequest(request)}>
                 <X size={14}/>ยกเลิกคำขอ
               </button>
-              <p class="mt-2 text-xs text-[#89938b]">แก้ไขหรือยกเลิกได้ก่อนขั้นตอนถัดไปจะรับคำขอ</p>
+              <p class="mt-2 text-xs text-muted-foreground">แก้ไขหรือยกเลิกได้ก่อนขั้นตอนถัดไปจะรับคำขอ</p>
             {/if}
           {/if}
 
           {#if request.status === 'rejected' || request.status === 'cancelled'}
-            <div class="mt-5 rounded-xl bg-[#fff1ef] p-4 text-sm font-semibold text-[#a34e43]">
+            <div class="mt-5 rounded-xl bg-destructive/10 p-4 text-sm font-semibold text-destructive">
               <div class="flex items-center gap-3">
                 <X size={18}/> {request.status === 'cancelled' ? 'คำขอนี้ถูกยกเลิกแล้ว' : request.teacherComment ? 'อาจารย์ไม่อนุมัติคำขอนี้' : request.adminComment ? 'ผู้ดูแลไม่อนุมัติคำขอนี้' : 'คำขอนี้ไม่ผ่านการอนุมัติ'}
               </div>

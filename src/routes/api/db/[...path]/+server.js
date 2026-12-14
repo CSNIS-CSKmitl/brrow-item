@@ -1,10 +1,10 @@
-import { error } from "@sveltejs/kit";
 import { getPocketBaseUrl } from "$lib/server/pocketbase";
+import { jsonErrorResponse } from "$lib/server/error";
 import { SESSION_COOKIE } from "$lib/server/session";
 
 export const trailingSlash = "ignore";
 
-export const fallback = async ({ request, fetch, url, cookies }) => {
+export const fallback = async ({ request, fetch, url, cookies, locals }) => {
   const pbUrl = getPocketBaseUrl();
   let subPath = url.pathname.replace(/^\/api\/db/, "") || "/";
   if (subPath === "/_") subPath = "/_/";
@@ -92,7 +92,12 @@ export const fallback = async ({ request, fetch, url, cookies }) => {
             maxAge: 60 * 60 * 24 * 7,
           });
         }
-      } catch {}
+      } catch (parseErr) {
+        console.warn(
+          "[api/db] failed to parse auth response for session cookie:",
+          parseErr?.message || parseErr,
+        );
+      }
       responseBody = text;
     } else {
       const isHtml =
@@ -105,7 +110,13 @@ export const fallback = async ({ request, fetch, url, cookies }) => {
       headers: responseHeaders,
     });
   } catch (err) {
-    console.error("[PB Proxy Error]:", err);
-    throw error(502, "Bad Gateway");
+    return jsonErrorResponse(err, {
+      status: 502,
+      code: "PB_PROXY_BAD_GATEWAY",
+      message: "ไม่สามารถเชื่อมต่อระบบฐานข้อมูลได้ในขณะนี้",
+      requestId: locals.requestId,
+      scope: "api/db",
+      context: { method: request.method, path: subPath },
+    });
   }
 };

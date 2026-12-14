@@ -2,6 +2,7 @@ import { json } from "@sveltejs/kit";
 import PocketBase from "pocketbase";
 import { env } from "$env/dynamic/private";
 import { getPocketBaseUrl } from "$lib/server/pocketbase";
+import { AppError, jsonErrorResponse } from "$lib/server/error";
 import { SESSION_COOKIE, cacheSessionUser } from "$lib/server/session";
 
 const DEFAULT_USER_TYPE_ID = "000000000000001";
@@ -15,17 +16,17 @@ const ROLE_MAP = {
   staff: "000000000000004",
 };
 
-export async function POST({ request, cookies, url }) {
+export async function POST({ request, cookies, url, locals }) {
   try {
-    const payload = await request.json();
+    const payload = await request.json().catch(() => null);
     if (
       !payload?.token ||
       !payload?.record?.id ||
       !payload?.meta?.accessToken
     ) {
-      return json(
-        { ok: false, error: "invalid OAuth payload" },
-        { status: 400 },
+      return jsonErrorResponse(
+        new AppError("ข้อมูล OAuth ไม่ถูกต้อง", { status: 400, code: "INVALID_OAUTH_PAYLOAD" }),
+        { requestId: locals.requestId, scope: "api/auth/oidc/complete" },
       );
     }
 
@@ -36,9 +37,12 @@ export async function POST({ request, cookies, url }) {
       headers: { Authorization: `Bearer ${payload.meta.accessToken}` },
     });
     if (!userInfoResponse.ok) {
-      return json(
-        { ok: false, error: "OIDC identity could not be verified" },
-        { status: 401 },
+      return jsonErrorResponse(
+        new AppError("ไม่สามารถตรวจสอบตัวตนจาก OIDC ได้", {
+          status: 401,
+          code: "OIDC_VERIFY_FAILED",
+        }),
+        { requestId: locals.requestId, scope: "api/auth/oidc/complete" },
       );
     }
     const identity = await userInfoResponse.json();
@@ -46,9 +50,12 @@ export async function POST({ request, cookies, url }) {
       .trim()
       .toLowerCase();
     if (!identityEmail || identity.email_verified === false) {
-      return json(
-        { ok: false, error: "OIDC identity did not provide a verified email" },
-        { status: 401 },
+      return jsonErrorResponse(
+        new AppError("บัญชี OIDC ไม่มีอีเมลที่ได้รับการยืนยัน", {
+          status: 401,
+          code: "OIDC_UNVERIFIED_EMAIL",
+        }),
+        { requestId: locals.requestId, scope: "api/auth/oidc/complete" },
       );
     }
 
@@ -59,10 +66,14 @@ export async function POST({ request, cookies, url }) {
     let authData;
     try {
       authData = await pb.collection("users").authRefresh();
-    } catch {
-      return json(
-        { ok: false, error: "PocketBase session could not be verified" },
-        { status: 401 },
+    } catch (err) {
+      return jsonErrorResponse(
+        new AppError("ไม่สามารถยืนยันเซสชัน PocketBase ได้", {
+          status: 401,
+          code: "PB_SESSION_INVALID",
+          cause: err,
+        }),
+        { requestId: locals.requestId, scope: "api/auth/oidc/complete" },
       );
     }
 
@@ -73,12 +84,12 @@ export async function POST({ request, cookies, url }) {
         .trim()
         .toLowerCase() !== identityEmail
     ) {
-      return json(
-        {
-          ok: false,
-          error: "OIDC identity does not match the PocketBase account",
-        },
-        { status: 403 },
+      return jsonErrorResponse(
+        new AppError("ข้อมูลบัญชี OIDC ไม่ตรงกับบัญชี PocketBase", {
+          status: 403,
+          code: "OIDC_ACCOUNT_MISMATCH",
+        }),
+        { requestId: locals.requestId, scope: "api/auth/oidc/complete" },
       );
     }
 
@@ -87,12 +98,12 @@ export async function POST({ request, cookies, url }) {
       (Array.isArray(record.user_type) && record.user_type.length === 0);
     if (hasNoRole) {
       if (!env.PB_ADMIN_EMAIL || !env.PB_ADMIN_PASSWORD) {
-        return json(
-          {
-            ok: false,
-            error: "OIDC role assignment is not configured on the server",
-          },
-          { status: 503 },
+        return jsonErrorResponse(
+          new AppError("ยังไม่ได้ตั้งค่าการกำหนดสิทธิ์ OIDC บนเซิร์ฟเวอร์", {
+            status: 503,
+            code: "OIDC_ROLE_CONFIG_MISSING",
+          }),
+          { requestId: locals.requestId, scope: "api/auth/oidc/complete" },
         );
       }
 
@@ -132,13 +143,15 @@ export async function POST({ request, cookies, url }) {
     return json({ ok: true, record });
   } catch (error) {
     const status = Number(error?.status) || 500;
-    return json(
-      {
-        ok: false,
-        error:
-          status >= 500 ? "OIDC sign-in could not be completed" : error.message,
-      },
-      { status },
-    );
+    return jsonErrorResponse(error, {
+      status,
+      code: "OIDC_COMPLETE_FAILED",
+      message:
+        status >= 500
+          ? "ไม่สามารถดำเนินการเข้าสู่ระบบด้วย OIDC ได้"
+          : error?.message || "ไม่สามารถดำเนินการเข้าสู่ระบบด้วย OIDC ได้",
+      requestId: locals.requestId,
+      scope: "api/auth/oidc/complete",
+    });
   }
 }

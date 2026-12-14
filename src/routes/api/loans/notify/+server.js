@@ -1,6 +1,7 @@
 import { json } from "@sveltejs/kit";
 import { env } from "$env/dynamic/private";
 import { adminPocketBase } from "$lib/server/pocketbase";
+import { AppError, jsonErrorResponse } from "$lib/server/error";
 import { isBorrowlyAdmin } from "$lib/roles";
 import {
   resolveBorrowerEmail,
@@ -23,16 +24,22 @@ const ALLOWED_EVENTS = new Set([
 
 export async function POST({ request, locals }) {
   if (!locals.user?.id) {
-    return json({ error: "unauthorized" }, { status: 401 });
+    return jsonErrorResponse(
+      new AppError("กรุณาเข้าสู่ระบบก่อนดำเนินการ", { status: 401, code: "UNAUTHORIZED" }),
+      { requestId: locals.requestId, scope: "api/loans/notify" },
+    );
   }
 
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
     const id = String(body?.id || "").trim();
     const event = String(body?.event || "").trim();
 
     if (!id || !ALLOWED_EVENTS.has(event)) {
-      return json({ ok: false, error: "invalid payload" }, { status: 400 });
+      return jsonErrorResponse(
+        new AppError("ข้อมูลการแจ้งเตือนไม่ถูกต้อง", { status: 400, code: "INVALID_PAYLOAD" }),
+        { requestId: locals.requestId, scope: "api/loans/notify" },
+      );
     }
 
     const pb = await adminPocketBase();
@@ -50,13 +57,22 @@ export async function POST({ request, locals }) {
       !isRequester &&
       !isAdm
     ) {
-      return json({ error: "forbidden" }, { status: 403 });
+      return jsonErrorResponse(
+        new AppError("ไม่มีสิทธิ์ส่งการแจ้งเตือนสำหรับคำขอนี้", { status: 403, code: "FORBIDDEN" }),
+        { requestId: locals.requestId, scope: "api/loans/notify" },
+      );
     }
     if (event === "teacher_approved" && !isAssignedTeacher && !isAdm) {
-      return json({ error: "forbidden" }, { status: 403 });
+      return jsonErrorResponse(
+        new AppError("ไม่มีสิทธิ์ส่งการแจ้งเตือนสำหรับคำขอนี้", { status: 403, code: "FORBIDDEN" }),
+        { requestId: locals.requestId, scope: "api/loans/notify" },
+      );
     }
     if (event === "rejected" && !isAssignedTeacher && !isAdm) {
-      return json({ error: "forbidden" }, { status: 403 });
+      return jsonErrorResponse(
+        new AppError("ไม่มีสิทธิ์ส่งการแจ้งเตือนสำหรับคำขอนี้", { status: 403, code: "FORBIDDEN" }),
+        { requestId: locals.requestId, scope: "api/loans/notify" },
+      );
     }
     if (
       (event === "approved" ||
@@ -66,43 +82,55 @@ export async function POST({ request, locals }) {
         event === "picked_up") &&
       !isAdm
     ) {
-      return json({ error: "forbidden" }, { status: 403 });
+      return jsonErrorResponse(
+        new AppError("ไม่มีสิทธิ์ส่งการแจ้งเตือนสำหรับคำขอนี้", { status: 403, code: "FORBIDDEN" }),
+        { requestId: locals.requestId, scope: "api/loans/notify" },
+      );
     }
 
+    const stateConflict = () =>
+      jsonErrorResponse(
+        new AppError("สถานะคำขอไม่สอดคล้องกับการแจ้งเตือน", {
+          status: 409,
+          code: "LOAN_STATE_CONFLICT",
+        }),
+        { requestId: locals.requestId, scope: "api/loans/notify", context: { id, event } },
+      );
+
     if (event === "teacher_approved" && record.status !== "pending_caretaker") {
-      return json({ ok: true, sent: false }, { status: 409 });
+      return stateConflict();
     }
     if (
       (event === "approved" || event === "rejected" || event === "returned") &&
       record.status !== event
     ) {
-      return json({ ok: true, sent: false }, { status: 409 });
+      return stateConflict();
     }
     if (
       event === "pickup_proposed" &&
       (record.status !== "approved" ||
         record.pickup_status !== "pending_caretaker_confirm")
     ) {
-      return json({ ok: true, sent: false }, { status: 409 });
+      return stateConflict();
     }
     if (
       event === "pickup_confirmed" &&
       (record.status !== "approved" || record.pickup_status !== "confirmed")
     ) {
-      return json({ ok: true, sent: false }, { status: 409 });
+      return stateConflict();
     }
     if (
       event === "pickup_reschedule" &&
       (record.status !== "approved" ||
         record.pickup_status !== "reschedule_requested")
     ) {
-      return json({ ok: true, sent: false }, { status: 409 });
+      return stateConflict();
     }
     if (
       event === "picked_up" &&
       (record.status !== "approved" || record.pickup_status !== "picked_up")
     ) {
-      return json({ ok: true, sent: false }, { status: 409 });
+      return stateConflict();
     }
 
     const borrower = record.expand?.requester || locals.user;
@@ -167,7 +195,12 @@ export async function POST({ request, locals }) {
       recipientsCount,
     });
   } catch (err) {
-    console.warn("[loans/notify] failed:", err);
-    return json({ ok: true, sent: false });
+    return jsonErrorResponse(err, {
+      status: 500,
+      code: "LOAN_NOTIFY_FAILED",
+      message: "ส่งการแจ้งเตือนไม่สำเร็จ",
+      requestId: locals.requestId,
+      scope: "api/loans/notify",
+    });
   }
 }

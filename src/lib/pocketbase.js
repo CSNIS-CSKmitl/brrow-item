@@ -1,4 +1,5 @@
 import PocketBase from "pocketbase";
+import { extractErrorInfo, extractErrorMessage } from "./error.js";
 import {
   isValidPickupDate,
   isValidPickupSlot,
@@ -20,8 +21,15 @@ export async function establishServerSession(authData) {
     body: JSON.stringify({ token: authData.token, record: authData.record }),
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok)
-    throw new Error(result.error || "ไม่สามารถสร้างเซสชันการเข้าสู่ระบบได้");
+  if (!response.ok) {
+    const info = extractErrorInfo(result, "ไม่สามารถสร้างเซสชันการเข้าสู่ระบบได้");
+    const err = new Error(info.message);
+    err.status = response.status;
+    err.code = info.code;
+    err.requestId = info.requestId;
+    err.response = result;
+    throw err;
+  }
   return result.record || authData.record;
 }
 
@@ -62,7 +70,13 @@ export async function loginWithOIDC(authWindow) {
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(result.error || "ไม่สามารถกำหนดประเภทผู้ใช้จาก OIDC ได้");
+    const info = extractErrorInfo(result, "ไม่สามารถกำหนดประเภทผู้ใช้จาก OIDC ได้");
+    const err = new Error(info.message);
+    err.status = response.status;
+    err.code = info.code;
+    err.requestId = info.requestId;
+    err.response = result;
+    throw err;
   }
 
   const record = result.record || authData.record;
@@ -94,7 +108,9 @@ export async function hydrateCurrentUser(
 
 export function logout() {
   pb.authStore.clear();
-  void fetch("/api/auth/logout", { redirect: "manual" }).catch(() => {});
+  void fetch("/api/auth/logout", { redirect: "manual" }).catch((err) => {
+    console.warn("[logout] /api/auth/logout failed:", err);
+  });
 }
 
 export function getUserRoles(record = pb.authStore.record) {
@@ -295,7 +311,9 @@ export async function createLoanRequest({
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: created.id, event: "created" }),
-    }).catch(() => {});
+    }).catch((err) => {
+      console.warn("[createLoanRequest] notify failed:", err);
+    });
   }
 
   return created;
@@ -309,6 +327,13 @@ export async function getTeachers() {
       if (Array.isArray(data) && data.length > 0) {
         return data;
       }
+    } else {
+      const payload = await res.json().catch(() => ({}));
+      console.warn(
+        "[getTeachers] /api/teachers returned non-OK:",
+        res.status,
+        extractErrorMessage(payload, `HTTP ${res.status}`),
+      );
     }
   } catch (err) {
     console.warn("[getTeachers] /api/teachers failed, falling back to PocketBase client:", err);
@@ -391,7 +416,9 @@ export async function updateLoanStatus(id, status, comment = "", options = {}) {
   if (isAdmin() && (status === "approved" || status === "returned")) {
     try {
       previousRecord = await pb.collection("loan_requests").getOne(id);
-    } catch {}
+    } catch (err) {
+      console.warn("[updateLoanStatus] failed to load previous record for stock sync:", err);
+    }
   }
 
   const updatedRecord = await pb
@@ -408,7 +435,9 @@ export async function updateLoanStatus(id, status, comment = "", options = {}) {
         id,
         action: status === "approved" ? "approve" : "reject",
       }),
-    }).catch(() => {});
+    }).catch((err) => {
+      console.warn("[updateLoanStatus] /api/admin/action failed:", err);
+    });
   }
 
   const notifyEvent =
@@ -423,7 +452,9 @@ export async function updateLoanStatus(id, status, comment = "", options = {}) {
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id, event: notifyEvent }),
-    }).catch(() => {});
+    }).catch((err) => {
+      console.warn("[updateLoanStatus] /api/loans/notify failed:", err);
+    });
   }
 
   if (isAdmin() && previousRecord) {
@@ -447,7 +478,9 @@ export async function updateLoanStatus(id, status, comment = "", options = {}) {
             (Number(item.available) || 0) - quantity,
           );
           await updateItem(itemId, { available: nextAvail });
-        } catch {}
+        } catch (err) {
+          console.warn(`[updateLoanStatus] stock decrement failed for item ${itemId}:`, err);
+        }
       }
     } else if (status === "returned" && previousRecord.status !== "returned") {
       for (const itemId of itemIdsToAdjust) {
@@ -462,7 +495,9 @@ export async function updateLoanStatus(id, status, comment = "", options = {}) {
             (Number(item.available) || 0) + quantity,
           );
           await updateItem(itemId, { available: nextAvail });
-        } catch {}
+        } catch (err) {
+          console.warn(`[updateLoanStatus] stock restore failed for item ${itemId}:`, err);
+        }
       }
     }
   }
@@ -541,7 +576,9 @@ function triggerLoanNotify(id, event) {
     credentials: "same-origin",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ id, event }),
-  }).catch(() => {});
+  }).catch((err) => {
+    console.warn("[triggerLoanNotify] failed:", err);
+  });
 }
 
 export async function proposePickupTime(
@@ -668,8 +705,11 @@ async function adminItemsRequest(url, method, body) {
   });
   const payload = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(payload?.message || `HTTP ${res.status}`);
+    const info = extractErrorInfo(payload, `HTTP ${res.status}`);
+    const err = new Error(info.message);
     err.status = res.status;
+    err.code = info.code;
+    err.requestId = info.requestId;
     err.response = payload;
     throw err;
   }

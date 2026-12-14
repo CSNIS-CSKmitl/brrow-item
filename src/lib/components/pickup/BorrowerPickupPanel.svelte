@@ -1,7 +1,7 @@
 <script>
   import { slide } from 'svelte/transition';
   import { CalendarClock, Check, Clock, MapPin, AlertTriangle, PackageCheck } from '@lucide/svelte';
-  import Button from './Button.svelte';
+  import { Button } from '$lib/components/ui';
   import {
     PICKUP_LOCATION,
     MORNING_SLOTS,
@@ -14,9 +14,10 @@
     formatPickupSchedule,
     getPickupStatusMeta,
     needsUserPickupSelection,
-  } from '../pickup.js';
-  import { proposePickupTime } from '../pocketbase.js';
-  import { toastMessage } from '../stores.js';
+  } from '../../pickup.js';
+  import { proposePickupTime } from '../../pocketbase.js';
+  import { extractErrorMessage } from '../../error.js';
+  import { toastMessage } from '../../stores.js';
 
   export let request;
   export let onUpdated = () => {};
@@ -74,7 +75,7 @@
       toastMessage.set({ type: 'success', text: 'ส่งเวลานัดรับอุปกรณ์เรียบร้อยแล้ว' });
       await onUpdated();
     } catch (err) {
-      errorMsg = err?.message || 'ไม่สามารถบันทึกเวลานัดรับได้ กรุณาลองใหม่';
+      errorMsg = extractErrorMessage(err, 'ไม่สามารถบันทึกเวลานัดรับได้ กรุณาลองใหม่');
       toastMessage.set({ type: 'error', text: errorMsg });
     } finally {
       submitting = false;
@@ -83,11 +84,11 @@
 </script>
 
 {#if request?.status === 'approved'}
-  <div class="mt-4 rounded-xl border border-[#dce5dc] bg-[#f8faf8] p-4 text-sm">
+  <div class="mt-4 rounded-xl border border-border bg-muted/40 p-4 text-sm">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 font-bold text-ink text-xs">
-          <CalendarClock size={15} class="text-[var(--accent-ink)]" />
+        <span class="inline-flex items-center gap-1.5 font-bold text-foreground text-xs">
+          <CalendarClock size={15} class="text-info" />
           การนัดรับอุปกรณ์
         </span>
         <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold {meta.badgeClass}">
@@ -95,7 +96,7 @@
           {meta.label || 'รอเลือกเวลานัดรับ'}
         </span>
       </div>
-      <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#47594a]">
+      <span class="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
         <MapPin size={13} />
         {PICKUP_LOCATION}
       </span>
@@ -103,15 +104,15 @@
 
     {#if canSelect}
       {#if pickupStatus === 'reschedule_requested'}
-        <div class="mt-3 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
+        <div class="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive">
           <p class="flex items-center gap-1.5 font-bold">
             <AlertTriangle size={14} /> ผู้ดูแลไม่สะดวกในเวลาที่เสนอ กรุณาเลือกวันและเวลาใหม่
           </p>
           {#if scheduleText !== '-'}
-            <p class="mt-1 text-rose-800">เวลาเดิมที่เสนอ: {scheduleText}</p>
+            <p class="mt-1">เวลาเดิมที่เสนอ: {scheduleText}</p>
           {/if}
           {#if request.caretaker_pickup_note}
-            <p class="mt-1 rounded-md bg-white/80 px-2.5 py-1.5 font-semibold text-rose-900 border border-rose-200">
+            <p class="mt-1 rounded-md bg-card px-2.5 py-1.5 font-semibold text-foreground border border-destructive/30">
               ข้อความจากผู้ดูแล: {request.caretaker_pickup_note}
             </p>
           {/if}
@@ -133,47 +134,47 @@
           </Button>
         </div>
       {:else}
-        <div transition:slide={{ duration: 220 }} class="mt-3 space-y-3 rounded-xl border border-[#d4dfd5] bg-white p-4">
+        <div transition:slide={{ duration: 220 }} class="mt-3 space-y-3 rounded-xl border border-border bg-card p-4 text-card-foreground">
           <div class="grid gap-3 sm:grid-cols-2">
-            <label class="block text-xs font-bold text-ink">
-              วันที่นัดรับ (จันทร์–ศุกร์) <span class="text-rose-500">*</span>
+            <label class="block text-xs font-bold text-foreground">
+              วันที่นัดรับ (จันทร์–ศุกร์) <span class="text-destructive">*</span>
               <input
                 type="date"
                 min={todayStr}
                 bind:value={pickupDate}
-                class="mt-1 w-full rounded-lg border border-[#c4d6c5] bg-white p-2 text-sm font-normal"
+                class="mt-1 w-full rounded-lg border border-input bg-card p-2 text-sm font-normal"
               />
               {#if dateError}
-                <span class="mt-1 block text-[11px] font-semibold text-rose-600">{dateError}</span>
+                <span class="mt-1 block text-[11px] font-semibold text-destructive">{dateError}</span>
               {/if}
             </label>
 
-            <div class="rounded-lg border border-[#e3eae3] bg-[#f5f8f5] p-2.5 text-xs">
-              <p class="font-bold text-[#355238]">สถานที่รับอุปกรณ์</p>
-              <p class="mt-1 flex items-center gap-1 font-semibold text-ink">
-                <MapPin size={14} class="text-[var(--accent-ink)]" />
+            <div class="rounded-lg border border-border bg-muted/50 p-2.5 text-xs">
+              <p class="font-bold text-primary">สถานที่รับอุปกรณ์</p>
+              <p class="mt-1 flex items-center gap-1 font-semibold text-foreground">
+                <MapPin size={14} class="text-info" />
                 {PICKUP_LOCATION}
               </p>
-              <p class="mt-0.5 text-[11px] text-[#6d786f]">เฉพาะวันจันทร์–ศุกร์ (พักกลางวัน 12:00–13:00 น.)</p>
+              <p class="mt-0.5 text-[11px] text-muted-foreground">เฉพาะวันจันทร์–ศุกร์ (พักกลางวัน 12:00–13:00 น.)</p>
             </div>
           </div>
 
           <div>
-            <p class="text-xs font-bold text-ink mb-2 flex items-center gap-1.5">
-              <Clock size={14} class="text-[var(--accent-ink)]" />
-              เลือกช่วงเวลานัดรับ (Slot ทุก 15 นาที) <span class="text-rose-500">*</span>
+            <p class="text-xs font-bold text-foreground mb-2 flex items-center gap-1.5">
+              <Clock size={14} class="text-info" />
+              เลือกช่วงเวลานัดรับ (Slot ทุก 15 นาที) <span class="text-destructive">*</span>
             </p>
 
             <div class="space-y-2.5">
               <div>
-                <p class="text-[11px] font-semibold text-[#5b695d] mb-1.5">ช่วงเช้า (09:00 – 12:00 น.)</p>
+                <p class="text-[11px] font-semibold text-muted-foreground mb-1.5">ช่วงเช้า (09:00 – 12:00 น.)</p>
                 <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
                   {#each MORNING_SLOTS as slot}
                     <button
                       type="button"
                       class="rounded-lg border px-2 py-1.5 text-xs font-mono font-semibold transition {pickupSlot === slot
-                        ? 'border-[var(--accent-ink)] bg-[var(--accent-ink)] text-white shadow-xs'
-                        : 'border-[#d6e0d7] bg-[#fbfcfa] text-ink hover:border-[var(--accent-ink)] hover:bg-[#eef5ee]'}"
+                        ? 'border-accent bg-accent text-accent-foreground shadow-xs'
+                        : 'border-border bg-muted/40 text-foreground hover:border-accent hover:bg-muted'}"
                       on:click={() => {
                         pickupSlot = slot;
                         errorMsg = '';
@@ -185,21 +186,21 @@
                 </div>
               </div>
 
-              <div class="flex items-center gap-2 text-[11px] text-[#8a948b]">
-                <div class="h-px flex-1 bg-[#e7e5df]"></div>
+              <div class="flex items-center gap-2 text-[11px] text-muted-foreground">
+                <div class="h-px flex-1 bg-border"></div>
                 <span>พักกลางวัน 12:00 – 13:00 น.</span>
-                <div class="h-px flex-1 bg-[#e7e5df]"></div>
+                <div class="h-px flex-1 bg-border"></div>
               </div>
 
               <div>
-                <p class="text-[11px] font-semibold text-[#5b695d] mb-1.5">ช่วงบ่าย (13:00 – 16:00 น.)</p>
+                <p class="text-[11px] font-semibold text-muted-foreground mb-1.5">ช่วงบ่าย (13:00 – 16:00 น.)</p>
                 <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
                   {#each AFTERNOON_SLOTS as slot}
                     <button
                       type="button"
                       class="rounded-lg border px-2 py-1.5 text-xs font-mono font-semibold transition {pickupSlot === slot
-                        ? 'border-[var(--accent-ink)] bg-[var(--accent-ink)] text-white shadow-xs'
-                        : 'border-[#d6e0d7] bg-[#fbfcfa] text-ink hover:border-[var(--accent-ink)] hover:bg-[#eef5ee]'}"
+                        ? 'border-accent bg-accent text-accent-foreground shadow-xs'
+                        : 'border-border bg-muted/40 text-foreground hover:border-accent hover:bg-muted'}"
                       on:click={() => {
                         pickupSlot = slot;
                         errorMsg = '';
@@ -213,18 +214,18 @@
             </div>
           </div>
 
-          <label class="block text-xs font-bold text-ink">
-            หมายเหตุเพิ่มเติม <span class="font-normal text-[#89938b]">(ไม่บังคับ)</span>
+          <label class="block text-xs font-bold text-foreground">
+            หมายเหตุเพิ่มเติม <span class="font-normal text-muted-foreground">(ไม่บังคับ)</span>
             <input
               type="text"
               bind:value={pickupNote}
               placeholder="เช่น จะเข้าไปรับพร้อมเพื่อน หรือเบอร์ติดต่อกลับ"
-              class="mt-1 w-full rounded-lg border border-[#c4d6c5] bg-white p-2 text-xs font-normal"
+              class="mt-1 w-full rounded-lg border border-input bg-card p-2 text-xs font-normal"
             />
           </label>
 
           {#if errorMsg}
-            <p class="text-xs font-semibold text-rose-600">{errorMsg}</p>
+            <p class="text-xs font-semibold text-destructive">{errorMsg}</p>
           {/if}
 
           <div class="flex flex-wrap gap-2 pt-1">

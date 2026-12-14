@@ -30,7 +30,8 @@ export async function GET() {
       ),
       configured: true,
     });
-  } catch {
+  } catch (err) {
+    console.warn("[api/announcements] GET failed:", err);
     return json({ items: [], configured: false });
   }
 }
@@ -58,7 +59,8 @@ export async function POST({ request, locals, getClientAddress }) {
         viewer_hash,
       });
     return json({ ok: true, recorded: true });
-  } catch {
+  } catch (err) {
+    console.warn("[api/announcements] POST failed:", err);
     return json({ ok: true, recorded: false });
   }
 }

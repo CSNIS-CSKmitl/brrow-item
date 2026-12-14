@@ -1,11 +1,15 @@
 import { json } from "@sveltejs/kit";
 import { adminPocketBase } from "$lib/server/pocketbase";
+import { AppError, jsonErrorResponse } from "$lib/server/error";
 import { isBorrowlyAdmin } from "$lib/roles";
 import { computeAdminStats } from "$lib/admin-stats.js";
 
 export async function GET({ url, locals }) {
   if (!isBorrowlyAdmin(locals.user)) {
-    return json({ error: "forbidden" }, { status: 403 });
+    return jsonErrorResponse(
+      new AppError("ไม่มีสิทธิ์เข้าถึงข้อมูลสถิติ", { status: 403, code: "FORBIDDEN" }),
+      { requestId: locals.requestId, scope: "api/admin/stats" },
+    );
   }
 
   const range = url.searchParams.get("range") || "all";
@@ -28,7 +32,13 @@ export async function GET({ url, locals }) {
     });
     return json(stats);
   } catch (error) {
-    console.error("[admin/stats] failed:", error);
-    return json({ error: "failed to load stats" }, { status: 500 });
+    return jsonErrorResponse(error, {
+      status: 500,
+      code: "ADMIN_STATS_FAILED",
+      message: "ไม่สามารถโหลดข้อมูลสถิติได้",
+      requestId: locals.requestId,
+      scope: "api/admin/stats",
+      context: { range },
+    });
   }
 }

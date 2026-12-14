@@ -1,5 +1,6 @@
 import { json } from "@sveltejs/kit";
 import { adminPocketBase } from "$lib/server/pocketbase";
+import { AppError, jsonErrorResponse } from "$lib/server/error";
 import { isBorrowlyAdmin } from "$lib/roles";
 
 const ALLOWED_FIELDS = [
@@ -47,15 +48,24 @@ function formatPocketBaseError(err, fallback) {
 
 export async function POST({ request, locals }) {
   if (!locals.user) {
-    return json({ message: "กรุณาเข้าสู่ระบบก่อนดำเนินการ" }, { status: 401 });
+    return jsonErrorResponse(
+      new AppError("กรุณาเข้าสู่ระบบก่อนดำเนินการ", { status: 401, code: "UNAUTHORIZED" }),
+      { requestId: locals.requestId, scope: "api/admin/items" },
+    );
   }
   if (!isBorrowlyAdmin(locals.user)) {
-    return json({ message: "ไม่มีสิทธิ์เพิ่มอุปกรณ์" }, { status: 403 });
+    return jsonErrorResponse(
+      new AppError("ไม่มีสิทธิ์เพิ่มอุปกรณ์", { status: 403, code: "FORBIDDEN" }),
+      { requestId: locals.requestId, scope: "api/admin/items" },
+    );
   }
 
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") {
-    return json({ message: "ข้อมูลไม่ถูกต้อง" }, { status: 400 });
+    return jsonErrorResponse(
+      new AppError("ข้อมูลไม่ถูกต้อง", { status: 400, code: "INVALID_PAYLOAD" }),
+      { requestId: locals.requestId, scope: "api/admin/items" },
+    );
   }
 
   const payload = {
@@ -66,14 +76,20 @@ export async function POST({ request, locals }) {
   };
 
   if (!String(payload.name || "").trim()) {
-    return json({ message: "กรุณาระบุชื่ออุปกรณ์" }, { status: 400 });
+    return jsonErrorResponse(
+      new AppError("กรุณาระบุชื่ออุปกรณ์", { status: 400, code: "VALIDATION_ERROR" }),
+      { requestId: locals.requestId, scope: "api/admin/items" },
+    );
   }
 
   const imageUrl = String(payload.image || "").trim();
   if (imageUrl && !isValidHttpUrl(imageUrl)) {
-    return json(
-      { message: "URL รูปภาพไม่ถูกต้อง (ต้องขึ้นต้นด้วย http:// หรือ https:// หรือเว้นว่างไว้)" },
-      { status: 400 },
+    return jsonErrorResponse(
+      new AppError(
+        "URL รูปภาพไม่ถูกต้อง (ต้องขึ้นต้นด้วย http:// หรือ https:// หรือเว้นว่างไว้)",
+        { status: 400, code: "VALIDATION_ERROR" },
+      ),
+      { requestId: locals.requestId, scope: "api/admin/items" },
     );
   }
   payload.image = imageUrl;
@@ -83,9 +99,18 @@ export async function POST({ request, locals }) {
     const created = await pb.collection("items").create(payload);
     return json(created, { status: 201 });
   } catch (err) {
-    console.error("[api/admin/items] POST failed:", err);
     const status = err?.status && err.status >= 400 && err.status < 600 ? err.status : 500;
-    const message = formatPocketBaseError(err, "เพิ่มอุปกรณ์ไม่สำเร็จ");
-    return json({ message }, { status });
+    const message =
+      status >= 500
+        ? "เพิ่มอุปกรณ์ไม่สำเร็จ"
+        : formatPocketBaseError(err, "เพิ่มอุปกรณ์ไม่สำเร็จ");
+    return jsonErrorResponse(
+      new AppError(message, {
+        status,
+        code: status >= 500 ? "ITEM_CREATE_FAILED" : "ITEM_VALIDATION_ERROR",
+        cause: err,
+      }),
+      { requestId: locals.requestId, scope: "api/admin/items" },
+    );
   }
 }

@@ -40,7 +40,8 @@ export class AnnouncementFeed {
       this.accept(
         result.configured ? result.items : this.fallback ? [this.fallback] : [],
       );
-    } catch {
+    } catch (err) {
+      console.warn("[AnnouncementFeed] refresh failed:", err);
       if (!this.stopped) {
         this.unavailable = true;
         // Keep the last successfully fetched announcements during an outage.
@@ -87,7 +88,9 @@ export class AnnouncementFeed {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ announcement: item.id, revision: item.revision }),
-    }).catch(() => {});
+    }).catch((err) => {
+      console.warn("[AnnouncementFeed] recordRead failed:", err);
+    });
   }
 
   markRead() {

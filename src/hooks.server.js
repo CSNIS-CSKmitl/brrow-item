@@ -2,6 +2,11 @@ import PocketBase from "pocketbase";
 import { getPocketBaseUrl, adminPocketBase } from "$lib/server/pocketbase";
 import { SESSION_COOKIE, getSessionUser, jwtUserId } from "$lib/server/session";
 import { getUserRoles, isBorrowlyAdmin } from "$lib/roles";
+import {
+  generateRequestId,
+  createHandleError,
+  logError,
+} from "$lib/server/error";
 
 function resolveEmail(record) {
   if (record.email) return record.email;
@@ -43,10 +48,15 @@ async function writeAccessAudit(event, status) {
       status_code: status,
       user_agent: event.request.headers.get("user-agent") || undefined,
     });
-  } catch {}
+  } catch (err) {
+    console.warn("[hooks] writeAccessAudit failed:", err?.message || err);
+  }
 }
 
 export const handle = async ({ event, resolve }) => {
+  const requestId = generateRequestId();
+  event.locals.requestId = requestId;
+
   const pb = new PocketBase(getPocketBaseUrl());
   pb.autoCancellation(false);
   event.locals.pb = pb;
@@ -72,7 +82,12 @@ export const handle = async ({ event, resolve }) => {
         isAdmin: isBorrowlyAdmin(full),
         token: auth.token,
       };
-    } catch {
+    } catch (err) {
+      logError("hooks.authRefresh", err, {
+        requestId,
+        status: Number(err?.status) || 401,
+        path: event.url.pathname,
+      });
       pb.authStore.clear();
       event.cookies.delete(SESSION_COOKIE, { path: "/" });
       event.locals.user = null;
@@ -82,6 +97,7 @@ export const handle = async ({ event, resolve }) => {
   }
 
   const response = await resolve(event);
+  response.headers.set("x-request-id", requestId);
 
   if (
     !event.url.pathname.startsWith("/_app") &&
@@ -92,3 +108,5 @@ export const handle = async ({ event, resolve }) => {
 
   return response;
 };
+
+export const handleError = createHandleError("borrowly");

@@ -1,18 +1,19 @@
 <script>
   import { slide } from 'svelte/transition';
   import { CalendarClock, Check, MapPin, PackageCheck, RefreshCw } from '@lucide/svelte';
-  import Button from './Button.svelte';
+  import { Button } from '$lib/components/ui';
   import {
     PICKUP_LOCATION,
     formatPickupSchedule,
     getPickupStatusMeta,
-  } from '../pickup.js';
+  } from '../../pickup.js';
   import {
     confirmPickupTime,
     requestPickupReschedule,
     markLoanPickedUp,
-  } from '../pocketbase.js';
-  import { toastMessage } from '../stores.js';
+  } from '../../pocketbase.js';
+  import { extractErrorMessage } from '../../error.js';
+  import { toastMessage } from '../../stores.js';
 
   export let request;
   export let canManage = false;
@@ -38,7 +39,7 @@
       toastMessage.set({ type: 'success', text: 'ยืนยันเวลานัดรับอุปกรณ์เรียบร้อยแล้ว' });
       await onUpdated('ยืนยันเวลานัดรับอุปกรณ์และส่งอีเมลแจ้งผู้ยืมแล้ว');
     } catch (err) {
-      errorMsg = err?.message || 'ไม่สามารถยืนยันเวลานัดรับได้';
+      errorMsg = extractErrorMessage(err, 'ไม่สามารถยืนยันเวลานัดรับได้');
       toastMessage.set({ type: 'error', text: errorMsg });
     } finally {
       busy = false;
@@ -60,7 +61,7 @@
       toastMessage.set({ type: 'success', text: 'ส่งคำขอเปลี่ยนเวลานัดรับเรียบร้อยแล้ว' });
       await onUpdated('ส่งคำขอเปลี่ยนเวลานัดรับและแจ้งผู้ยืมทางอีเมลแล้ว');
     } catch (err) {
-      errorMsg = err?.message || 'ไม่สามารถส่งคำขอเปลี่ยนเวลาได้';
+      errorMsg = extractErrorMessage(err, 'ไม่สามารถส่งคำขอเปลี่ยนเวลาได้');
       toastMessage.set({ type: 'error', text: errorMsg });
     } finally {
       busy = false;
@@ -82,7 +83,7 @@
       toastMessage.set({ type: 'success', text: 'บันทึกการส่งมอบอุปกรณ์เรียบร้อยแล้ว' });
       await onUpdated('บันทึกการส่งมอบอุปกรณ์เรียบร้อยแล้ว');
     } catch (err) {
-      errorMsg = err?.message || 'ไม่สามารถบันทึกการรับอุปกรณ์ได้';
+      errorMsg = extractErrorMessage(err, 'ไม่สามารถบันทึกการรับอุปกรณ์ได้');
       toastMessage.set({ type: 'error', text: errorMsg });
     } finally {
       busy = false;
@@ -91,11 +92,11 @@
 </script>
 
 {#if request?.status === 'approved'}
-  <div class="mt-3 rounded-xl border border-[#dce5dc] bg-[#f8faf8] p-3.5 text-sm">
+  <div class="mt-3 rounded-xl border border-border bg-muted/40 p-3.5 text-sm">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 font-bold text-ink text-xs">
-          <CalendarClock size={15} class="text-[var(--accent-ink)]" />
+        <span class="inline-flex items-center gap-1.5 font-bold text-foreground text-xs">
+          <CalendarClock size={15} class="text-info" />
           การนัดรับอุปกรณ์
         </span>
         <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold {meta.badgeClass}">
@@ -103,7 +104,7 @@
           {meta.label || 'รอผู้ยืมเลือกเวลานัดรับ'}
         </span>
       </div>
-      <span class="inline-flex items-center gap-1 text-xs font-semibold text-[#546357]">
+      <span class="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
         <MapPin size={13} />
         {PICKUP_LOCATION}
       </span>
@@ -146,7 +147,7 @@
               rows="2"
               bind:value={rescheduleNote}
               placeholder="เช่น ช่วงเวลานี้ติดประชุม รบกวนเลือกเป็นช่วงบ่าย 13:30-15:00 น. แทนครับ"
-              class="mt-1.5 w-full rounded-lg border border-amber-300 bg-white p-2 text-xs text-ink font-normal"
+              class="mt-1.5 w-full rounded-lg border border-amber-300 bg-card p-2 text-xs text-foreground font-normal"
             ></textarea>
           </label>
           <div class="mt-2 flex flex-wrap gap-2">
@@ -204,13 +205,13 @@
         {/if}
       </div>
     {:else}
-      <p class="mt-2 text-xs text-[#6f7870]">
+      <p class="mt-2 text-xs text-muted-foreground">
         รอผู้ยืมเลือกวันทำการ (จันทร์–ศุกร์) และช่วงเวลานัดรับ (09:00–16:00 น.)
       </p>
     {/if}
 
     {#if errorMsg}
-      <p class="mt-2 text-xs font-semibold text-rose-600">{errorMsg}</p>
+      <p class="mt-2 text-xs font-semibold text-destructive">{errorMsg}</p>
     {/if}
   </div>
 {/if}

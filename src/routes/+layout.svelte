@@ -1,15 +1,14 @@
 <script>
   import '../app.css';
   import { version } from '$app/environment';
+  import { onNavigate } from '$app/navigation';
   import { onDestroy } from 'svelte';
   import { fly } from 'svelte/transition';
   import { CheckCircle2, AlertCircle, X } from '@lucide/svelte';
   import { page } from '$app/state';
-  import Header from '../lib/components/Header.svelte';
-  import LoanPanel from '../lib/components/LoanPanel.svelte';
-  import LegalConsent from '../lib/components/LegalConsent.svelte';
-  import AnnouncementCenter from '../lib/components/AnnouncementCenter.svelte';
-  import UnauthorizedPage from '../lib/components/UnauthorizedPage.svelte';
+  import { Header, AnnouncementCenter, UnauthorizedPage } from '$lib/components/layout';
+  import { LoanPanel } from '$lib/components/loans';
+  import { LegalConsent } from '$lib/components/legal';
   import {
     user,
     canAdmin,
@@ -37,6 +36,19 @@
         toastMessage.set({ type: '', text: '' });
       }, 3200);
     }
+  });
+
+  onNavigate((navigation) => {
+    if (typeof document === 'undefined' || !document.startViewTransition) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
+
+    return new Promise((resolve) => {
+      document.startViewTransition(async () => {
+        resolve();
+        await navigation.complete;
+      });
+    });
   });
 
   onDestroy(() => {
@@ -93,11 +105,11 @@
     />
   {/if}
 
-  <footer class="border-t border-[#e7e5df] bg-cream px-5 py-3 text-center text-[11px] text-[#879087]">
-    <span>© {new Date().getFullYear()} · <a href="https://github.com/techasit5415" target="_blank" rel="noopener noreferrer" class="hover:text-ink hover:underline">นาย เตชสิทธิ์ วาณิชภัทรกุล</a> · <span class="font-mono tabular-nums" title="Semantic Versioning: MAJOR.MINOR.PATCH">v{version}</span></span>
+  <footer class="border-t border-border bg-background px-5 py-3 text-center text-[11px] text-muted-foreground">
+    <span>© {new Date().getFullYear()} · <a href="https://github.com/techasit5415" target="_blank" rel="noopener noreferrer" class="hover:text-foreground hover:underline">นาย เตชสิทธิ์ วาณิชภัทรกุล</a> · <span class="font-mono tabular-nums" title="Semantic Versioning: MAJOR.MINOR.PATCH">v{version}</span></span>
     <nav aria-label="นโยบายและข้อกำหนด" class="mt-1 flex flex-wrap items-center justify-center gap-x-4 gap-y-0">
-      <a href="/privacy" class="inline-flex min-h-7 items-center underline underline-offset-4 hover:text-ink">นโยบายความเป็นส่วนตัว</a>
-      <a href="/terms" class="inline-flex min-h-7 items-center underline underline-offset-4 hover:text-ink">ข้อกำหนดการใช้งาน</a>
+      <a href="/privacy" class="inline-flex min-h-7 items-center underline underline-offset-4 hover:text-foreground">นโยบายความเป็นส่วนตัว</a>
+      <a href="/terms" class="inline-flex min-h-7 items-center underline underline-offset-4 hover:text-foreground">ข้อกำหนดการใช้งาน</a>
     </nav>
   </footer>
   <LegalConsent userId={$user?.id ?? null} enabled={!['/privacy', '/terms'].includes(path)} />
@@ -108,18 +120,18 @@
       role="status"
       aria-live="polite"
       class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] flex w-[calc(100%-2rem)] max-w-md items-center gap-2.5 rounded-2xl border px-4 py-3 text-sm font-semibold shadow-xl backdrop-blur-md {$toastMessage.type === 'error'
-        ? 'border-rose-200 bg-rose-50/95 text-rose-900'
-        : 'border-emerald-200 bg-white/95 text-emerald-900'}"
+        ? 'border-destructive/30 bg-destructive/10 text-destructive'
+        : 'border-emerald-200 bg-card/95 text-emerald-900'}"
     >
       {#if $toastMessage.type === 'error'}
-        <AlertCircle size={18} class="shrink-0 text-rose-600" />
+        <AlertCircle size={18} class="shrink-0 text-destructive" />
       {:else}
         <CheckCircle2 size={18} class="shrink-0 text-emerald-600" />
       {/if}
       <span class="flex-1">{$toastMessage.text}</span>
       <button
         type="button"
-        class="rounded-lg p-1 text-[#89938b] hover:bg-black/5 hover:text-ink transition"
+        class="rounded-lg p-1 text-muted-foreground hover:bg-black/5 hover:text-foreground transition"
         aria-label="ปิดการแจ้งเตือน"
         onclick={() => toastMessage.set({ type: '', text: '' })}
       >

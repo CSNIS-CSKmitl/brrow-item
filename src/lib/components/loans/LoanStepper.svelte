@@ -1,5 +1,5 @@
 <script>
-  import { formatDateTime } from '../csv.js';
+  import { formatDateTime } from '../../csv.js';
   export let request;
 
   $: isRejected = request?.status === 'rejected';
@@ -59,7 +59,7 @@
   ];
 </script>
 
-<div class="mt-3 rounded-xl border border-[#e4e5de] bg-[#fafbf9] p-3">
+<div class="mt-3 rounded-xl border border-border bg-muted/40 p-3">
   <div class="flex items-center justify-between gap-1">
     {#each steps as label, idx}
       {@const done = idx < currentStep && !isRejected && !isCancelled}
@@ -69,36 +69,36 @@
           <span
             class="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold transition
               {isRejected && active
-                ? 'bg-rose-600 text-white'
+                ? 'bg-destructive text-destructive-foreground'
                 : isCancelled && active
-                  ? 'bg-slate-500 text-white'
+                  ? 'bg-muted-foreground text-background'
                   : done
                     ? 'bg-emerald-600 text-white'
                     : active
                       ? 'bg-amber-500 text-white ring-2 ring-amber-200'
-                      : 'bg-[#e4e5de] text-[#7c857e]'}"
+                      : 'bg-muted text-muted-foreground'}"
           >
             {done ? '✓' : idx + 1}
           </span>
           <span
-            class="text-xs text-center {active ? 'text-ink font-bold' : 'font-medium text-[#778078]'}"
+            class="text-xs text-center {active ? 'text-foreground font-bold' : 'font-medium text-muted-foreground'}"
           >
             {label}
           </span>
           {#if stepSubtexts[idx]}
-            <span class="text-xs text-[#5f6861] text-center leading-snug break-words">
+            <span class="text-xs text-muted-foreground text-center leading-snug break-words">
               {stepSubtexts[idx]}
             </span>
           {/if}
         </div>
         {#if idx < steps.length - 1}
-          <div class="h-0.5 flex-1 mb-4 {done ? 'bg-emerald-500' : 'bg-[#e4e5de]'}"></div>
+          <div class="h-0.5 flex-1 mb-4 {done ? 'bg-emerald-500' : 'bg-border'}"></div>
         {/if}
       </div>
     {/each}
   </div>
 
-  <div class="mt-2 border-t border-[#eceee8] pt-2 text-xs font-semibold text-[#4a544c]">
-    สถานะถัดไป: <span class="text-ink">{nextActionText}</span>
+  <div class="mt-2 border-t border-border pt-2 text-xs font-semibold text-foreground/80">
+    สถานะถัดไป: <span class="text-foreground">{nextActionText}</span>
   </div>
 </div>

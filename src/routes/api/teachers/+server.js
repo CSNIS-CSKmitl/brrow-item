@@ -1,11 +1,15 @@
 import { json } from "@sveltejs/kit";
 import { adminPocketBase, getPocketBaseUrl } from "$lib/server/pocketbase";
+import { AppError, jsonErrorResponse } from "$lib/server/error";
 import { getUserRoles } from "$lib/roles";
 import PocketBase from "pocketbase";
 
 export async function GET({ locals }) {
   if (!locals.user) {
-    return json({ error: "กรุณาเข้าสู่ระบบก่อน" }, { status: 401 });
+    return jsonErrorResponse(
+      new AppError("กรุณาเข้าสู่ระบบก่อน", { status: 401, code: "UNAUTHORIZED" }),
+      { requestId: locals.requestId, scope: "api/teachers" },
+    );
   }
   try {
     let pb;
@@ -36,7 +40,12 @@ export async function GET({ locals }) {
 
     return json(teachers);
   } catch (err) {
-    console.error("[api/teachers] failed to load teachers:", err);
-    return json([], { status: 500 });
+    return jsonErrorResponse(err, {
+      status: 500,
+      code: "TEACHERS_LOAD_FAILED",
+      message: "ไม่สามารถโหลดรายชื่ออาจารย์ได้",
+      requestId: locals.requestId,
+      scope: "api/teachers",
+    });
   }
 }
