@@ -130,23 +130,25 @@ export function getUserRoles(record = pb.authStore.record) {
 
 function addIdRole(id, set) {
   if (id === "000000000000000") set.add("admin");
-  if (id === "000000000000001") set.add("students");
-  if (id === "000000000000002" || id === "000000000000006") {
+  if (id === "000000000000001") {
+    set.add("students");
+    set.add("student");
+  }
+  if (id === "000000000000002") {
     set.add("teachers");
     set.add("teacher");
   }
-  if (id === "000000000000003" || id === "000000000000008") {
+  if (id === "000000000000003") {
     set.add("guests");
     set.add("guest");
   }
-  if (id === "000000000000009" || id === "000000000000010") {
+  if (id === "000000000000004") set.add("staff");
+  if (id === "000000000000005") set.add("head");
+  if (id === "000000000000009") {
     set.add("superadmin");
     set.add("super_admin");
   }
-  if (id === "000000000000004" || id === "000000000000007") {
-    set.add("staff");
-  }
-  if (id === "000000000000005") set.add("head");
+  if (id === "000000000000010") set.add("reporter");
 }
 
 export function isSuperadmin(record = pb.authStore.record) {
