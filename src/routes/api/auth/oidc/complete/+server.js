@@ -1,12 +1,16 @@
 import { json } from "@sveltejs/kit";
 import PocketBase from "pocketbase";
+import crypto from "node:crypto";
 import { env } from "$env/dynamic/private";
-import { getPocketBaseUrl } from "$lib/server/pocketbase";
+import { adminPocketBase, getPocketBaseUrl } from "$lib/server/pocketbase";
 import { AppError, jsonErrorResponse } from "$lib/server/error";
 import { SESSION_COOKIE, cacheSessionUser } from "$lib/server/session";
 
 const DEFAULT_USER_TYPE_ID = "000000000000001";
+const DEFAULT_OIDC_USERINFO_URL =
+  "https://api.science.kmitl.ac.th/iam/oidc2/userinfo";
 const ROLE_MAP = {
+  admin: "000000000000000",
   student: "000000000000001",
   students: "000000000000001",
   teacher: "000000000000002",
@@ -14,25 +18,32 @@ const ROLE_MAP = {
   guest: "000000000000003",
   guests: "000000000000003",
   staff: "000000000000004",
+  head: "000000000000005",
+  super_admin: "000000000000009",
+  superadmin: "000000000000009",
+  reporter: "000000000000010",
+  csnis_member: "000000000000011",
+  head_csnis: "000000000000012",
 };
+
+function resolveUserTypeId(identity) {
+  const claimedRole = identity?.profile?.role ?? identity?.role;
+  const normalizedRole =
+    typeof claimedRole === "string" ? claimedRole.trim().toLowerCase() : "";
+  return ROLE_MAP[normalizedRole] || DEFAULT_USER_TYPE_ID;
+}
 
 export async function POST({ request, cookies, url, locals }) {
   try {
     const payload = await request.json().catch(() => null);
-    if (
-      !payload?.token ||
-      !payload?.record?.id ||
-      !payload?.meta?.accessToken
-    ) {
+    if (!payload?.token || !payload?.meta?.accessToken) {
       return jsonErrorResponse(
         new AppError("ข้อมูล OAuth ไม่ถูกต้อง", { status: 400, code: "INVALID_OAUTH_PAYLOAD" }),
         { requestId: locals.requestId, scope: "api/auth/oidc/complete" },
       );
     }
 
-    const userInfoUrl =
-      env.OIDC_USERINFO_URL ||
-      "https://openidconnect.googleapis.com/v1/userinfo";
+    const userInfoUrl = env.OIDC_USERINFO_URL || DEFAULT_OIDC_USERINFO_URL;
     const userInfoResponse = await fetch(userInfoUrl, {
       headers: { Authorization: `Bearer ${payload.meta.accessToken}` },
     });
@@ -61,25 +72,45 @@ export async function POST({ request, cookies, url, locals }) {
 
     const pb = new PocketBase(getPocketBaseUrl());
     pb.autoCancellation(false);
-    pb.authStore.save(payload.token, payload.record);
+    pb.authStore.save(payload.token, payload.record || null);
 
-    let authData;
+    let authData = null;
     try {
-      authData = await pb.collection("users").authRefresh();
-    } catch (err) {
-      return jsonErrorResponse(
-        new AppError("ไม่สามารถยืนยันเซสชัน PocketBase ได้", {
-          status: 401,
-          code: "PB_SESSION_INVALID",
-          cause: err,
-        }),
-        { requestId: locals.requestId, scope: "api/auth/oidc/complete" },
-      );
+      authData = await pb.collection("users").authRefresh({ expand: "user_type" });
+    } catch {
+      authData = null;
     }
 
-    const record = authData.record;
+    let record = authData?.record || null;
+    let sessionToken = authData?.token || payload.token;
+
+    if (!record) {
+      const admin = await adminPocketBase();
+      const escapedEmail = identityEmail.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+      record = await admin
+        .collection("users")
+        .getFirstListItem(`email = "${escapedEmail}"`, { expand: "user_type" })
+        .catch(() => null);
+      if (!record) {
+        const userTypeId = resolveUserTypeId(identity);
+        const randomPassword = crypto.randomBytes(24).toString("hex");
+        record = await admin.collection("users").create(
+          {
+            email: identityEmail,
+            emailVisibility: true,
+            verified: true,
+            name: String(identity.name || identityEmail.split("@")[0]),
+            password: randomPassword,
+            passwordConfirm: randomPassword,
+            user_type: [userTypeId],
+          },
+          { expand: "user_type" },
+        );
+      }
+    }
+
     if (
-      record.id !== payload.record.id ||
+      (payload.record?.id && record.id !== payload.record.id) ||
       String(record.email || "")
         .trim()
         .toLowerCase() !== identityEmail
@@ -107,39 +138,28 @@ export async function POST({ request, cookies, url, locals }) {
         );
       }
 
-      const claimedRole = identity.profile?.role ?? identity.role;
-      const normalizedRole =
-        typeof claimedRole === "string" ? claimedRole.trim().toLowerCase() : "";
-      const userTypeId = ROLE_MAP[normalizedRole] || DEFAULT_USER_TYPE_ID;
-
-      const admin = new PocketBase(getPocketBaseUrl());
-      admin.autoCancellation(false);
-      await admin
-        .collection("_superusers")
-        .authWithPassword(env.PB_ADMIN_EMAIL, env.PB_ADMIN_PASSWORD);
-      const updated = await admin
+      const userTypeId = resolveUserTypeId(identity);
+      const admin = await adminPocketBase();
+      const patch = { user_type: [userTypeId] };
+      if (!record.name && identity.name) {
+        patch.name = String(identity.name);
+      }
+      if (record.verified === false) {
+        patch.verified = true;
+      }
+      record = await admin
         .collection("users")
-        .update(record.id, { user_type: userTypeId });
-
-      cookies.set(SESSION_COOKIE, authData.token, {
-        path: "/",
-        httpOnly: true,
-        sameSite: "lax",
-        secure: url.protocol === "https:",
-        maxAge: 60 * 60 * 24 * 7,
-      });
-      cacheSessionUser(authData.token, updated);
-      return json({ ok: true, record: updated });
+        .update(record.id, patch, { expand: "user_type" });
     }
 
-    cookies.set(SESSION_COOKIE, authData.token, {
+    cookies.set(SESSION_COOKIE, sessionToken, {
       path: "/",
       httpOnly: true,
       sameSite: "lax",
       secure: url.protocol === "https:",
       maxAge: 60 * 60 * 24 * 7,
     });
-    cacheSessionUser(authData.token, record);
+    cacheSessionUser(sessionToken, record);
     return json({ ok: true, record });
   } catch (error) {
     const status = Number(error?.status) || 500;
