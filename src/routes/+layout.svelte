@@ -9,6 +9,7 @@
   import { Header, AnnouncementCenter, UnauthorizedPage } from '#lib/components/layout';
   import { LoanPanel } from '#lib/components/loans';
   import { LegalConsent } from '#lib/components/legal';
+  import { initGlobalUiFeedback } from '#lib/ui-feedback';
   import {
     user,
     canAdmin,
@@ -25,6 +26,8 @@
   } from '../lib/stores.js';
 
   let { data, children } = $props();
+
+  $effect(() => initGlobalUiFeedback((msg) => toastMessage.set({ type: 'error', text: msg })));
 
   let path = $derived(page.url.pathname.replace(/\/$/, '') || '/');
   let toastTimer = null;
