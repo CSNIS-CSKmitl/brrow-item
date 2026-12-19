@@ -1,8 +1,8 @@
 import { json } from "@sveltejs/kit";
-import { adminPocketBase } from "$lib/server/pocketbase";
-import { AppError, jsonErrorResponse } from "$lib/server/error";
-import { isBorrowlyAdmin } from "$lib/roles";
-import { computeAdminStats } from "$lib/admin-stats.js";
+import { adminPocketBase } from "#lib/server/pocketbase";
+import { AppError, jsonErrorResponse } from "#lib/server/error";
+import { isBorrowlyAdmin } from "#lib/roles";
+import { computeAdminStats } from "#lib/admin-stats.js";
 
 export async function GET({ url, locals }) {
   if (!isBorrowlyAdmin(locals.user)) {

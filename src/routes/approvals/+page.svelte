@@ -1,7 +1,7 @@
 <script>
   import { onMount, onDestroy } from 'svelte';
   import { Clock3, History } from '@lucide/svelte';
-  import { ApprovalRequestCard } from '$lib/components/approvals';
+  import { ApprovalRequestCard } from '#lib/components/approvals';
   import { items, user, teachers } from '../../lib/stores.js';
   import { getLoanRequests, updateLoanStatus, updateLoanQuantities, isTeacher, pb } from '../../lib/pocketbase.js';
   import { extractErrorMessage } from '../../lib/error.js';

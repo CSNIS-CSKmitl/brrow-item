@@ -2,7 +2,7 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { ArrowRight, LockKeyhole, Package } from '@lucide/svelte';
-  import { Button } from '$lib/components/ui';
+  import { Button } from '#lib/components/ui';
 
   import { login, loginWithOIDC } from '../../lib/pocketbase.js';
   import { extractErrorMessage } from '../../lib/error.js';

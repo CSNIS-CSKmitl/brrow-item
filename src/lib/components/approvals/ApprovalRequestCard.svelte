@@ -1,7 +1,7 @@
 <script>
   import { Check, X } from '@lucide/svelte';
-  import { Button } from '$lib/components/ui';
-  import { LoanItemsList, LoanStepper } from '$lib/components/loans';
+  import { Button } from '#lib/components/ui';
+  import { LoanItemsList, LoanStepper } from '#lib/components/loans';
   import { items as mockItems } from '../../mock-data.js';
   import { formatDateTime } from '../../csv.js';
   import { getStatusBadgeClass, getStatusDotClass } from '../../status.js';

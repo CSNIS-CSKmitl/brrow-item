@@ -1,5 +1,5 @@
 import { redirect } from "@sveltejs/kit";
-import { SESSION_COOKIE, invalidateSessionUser } from "$lib/server/session";
+import { SESSION_COOKIE, invalidateSessionUser } from "#lib/server/session";
 
 export async function GET({ cookies }) {
   const token = cookies.get(SESSION_COOKIE);

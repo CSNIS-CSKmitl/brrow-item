@@ -1,7 +1,7 @@
 import { json } from "@sveltejs/kit";
-import { adminPocketBase, getPocketBaseUrl } from "$lib/server/pocketbase";
-import { AppError, jsonErrorResponse } from "$lib/server/error";
-import { getUserRoles } from "$lib/roles";
+import { adminPocketBase, getPocketBaseUrl } from "#lib/server/pocketbase";
+import { AppError, jsonErrorResponse } from "#lib/server/error";
+import { getUserRoles } from "#lib/roles";
 import PocketBase from "pocketbase";
 
 export async function GET({ locals }) {

@@ -1,9 +1,8 @@
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
-import { env as publicEnv } from "$env/dynamic/public";
+import { env } from "node:process";
 
 export function getPocketBaseUrl() {
-  const configured = env.POCKETBASE_URL || publicEnv.PUBLIC_POCKETBASE_URL;
+  const configured = env.POCKETBASE_URL || env.PUBLIC_POCKETBASE_URL;
   if (configured && configured !== "/") return configured;
   return env.VITE_POCKETBASE_TARGET || "http://127.0.0.1:8090";
 }

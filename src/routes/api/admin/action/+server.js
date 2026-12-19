@@ -1,7 +1,7 @@
 import { json } from "@sveltejs/kit";
-import { adminPocketBase } from "$lib/server/pocketbase";
-import { AppError, jsonErrorResponse } from "$lib/server/error";
-import { isBorrowlyAdmin } from "$lib/roles";
+import { adminPocketBase } from "#lib/server/pocketbase";
+import { AppError, jsonErrorResponse } from "#lib/server/error";
+import { isBorrowlyAdmin } from "#lib/roles";
 
 export async function POST({ request, locals }) {
   if (!isBorrowlyAdmin(locals.user)) {

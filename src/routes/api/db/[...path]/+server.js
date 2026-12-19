@@ -1,6 +1,6 @@
-import { getPocketBaseUrl } from "$lib/server/pocketbase";
-import { jsonErrorResponse } from "$lib/server/error";
-import { SESSION_COOKIE } from "$lib/server/session";
+import { getPocketBaseUrl } from "#lib/server/pocketbase";
+import { jsonErrorResponse } from "#lib/server/error";
+import { SESSION_COOKIE } from "#lib/server/session";
 
 export const trailingSlash = "ignore";
 

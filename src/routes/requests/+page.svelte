@@ -2,9 +2,9 @@
   import { onMount, onDestroy } from 'svelte';
   import { Check, Download, Pencil, X } from '@lucide/svelte';
   import { items as mockItems } from '../../lib/mock-data.js';
-  import { Button } from '$lib/components/ui';
-  import { LoanItemsList, LoanStepper } from '$lib/components/loans';
-  import { BorrowerPickupPanel } from '$lib/components/pickup';
+  import { Button } from '#lib/components/ui';
+  import { LoanItemsList, LoanStepper } from '#lib/components/loans';
+  import { BorrowerPickupPanel } from '#lib/components/pickup';
   import { items, teachers, userType, toastMessage } from '../../lib/stores.js';
   import { getMyLoanRequests, updateMyLoanRequest, cancelLoanRequest, pb } from '../../lib/pocketbase.js';
   import { extractErrorMessage } from '../../lib/error.js';

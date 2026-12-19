@@ -1,7 +1,7 @@
 <script>
   import { CheckCircle2, Search, SlidersHorizontal, Package, ArrowUpRight } from '@lucide/svelte';
-  import { ItemCard } from "$lib/components/loans";
-  import { Button } from "$lib/components/ui";
+  import { ItemCard } from "#lib/components/loans";
+  import { Button } from "#lib/components/ui";
   import { categories } from "../lib/mock-data.js";
   import { items, itemsLoaded, itemsLoading, selectedItems, toggleItem, toastMessage, user } from "../lib/stores.js";
 

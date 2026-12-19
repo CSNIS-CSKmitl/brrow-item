@@ -1,5 +1,5 @@
 import { json } from "@sveltejs/kit";
-import { SESSION_COOKIE, invalidateSessionUser } from "$lib/server/session";
+import { SESSION_COOKIE, invalidateSessionUser } from "#lib/server/session";
 
 export async function POST({ cookies }) {
   const token = cookies.get(SESSION_COOKIE);

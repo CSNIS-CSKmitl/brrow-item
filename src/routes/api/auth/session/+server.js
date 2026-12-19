@@ -1,11 +1,11 @@
 import { json } from "@sveltejs/kit";
 import PocketBase from "pocketbase";
-import { getPocketBaseUrl } from "$lib/server/pocketbase";
-import { AppError, jsonErrorResponse } from "$lib/server/error";
+import { getPocketBaseUrl } from "#lib/server/pocketbase";
+import { AppError, jsonErrorResponse } from "#lib/server/error";
 import {
   SESSION_COOKIE,
   cacheSessionUser,
-} from "$lib/server/session";
+} from "#lib/server/session";
 
 export async function POST({ request, cookies, url, locals }) {
   try {

@@ -2,7 +2,7 @@
   import { fade, fly, slide } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
   import { ArrowRight, CalendarDays, Check, Trash2, X } from '@lucide/svelte';
-  import { Button } from '$lib/components/ui';
+  import { Button } from '#lib/components/ui';
   import { canAdmin } from '../../stores.js';
   import {
     MORNING_SLOTS,

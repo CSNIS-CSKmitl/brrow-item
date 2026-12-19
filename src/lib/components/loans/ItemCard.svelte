@@ -1,6 +1,6 @@
 <script>
   import { MapPin, Plus, Check, Package } from '@lucide/svelte';
-  import { Button } from '$lib/components/ui';
+  import { Button } from '#lib/components/ui';
   import { canAdmin } from '../../stores.js';
   export let item;
   export let selected = false;

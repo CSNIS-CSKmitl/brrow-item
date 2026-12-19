@@ -149,7 +149,7 @@ export function jsonErrorResponse(err, fallback = {}) {
 }
 
 export function createHandleError(serviceName = SERVICE_NAME) {
-  return ({ error, event, status, message }) => {
+  return ({ error, event, kind }) => {
     const requestId = event?.locals?.requestId || generateRequestId();
     if (event?.locals && !event.locals.requestId) {
       event.locals.requestId = requestId;
@@ -158,7 +158,13 @@ export function createHandleError(serviceName = SERVICE_NAME) {
     const errAny = /** @type {any} */ (error);
     const resolvedStatus = isAppErr
       ? error.status
-      : normalizeStatus(errAny?.status ?? status, 500);
+      : kind === "framework" || kind === "validation"
+        ? normalizeStatus(errAny?.status, 500)
+        : normalizeStatus(errAny?.status, 500);
+    const message =
+      kind === "framework" || kind === "validation" || kind === "app"
+        ? errAny?.message
+        : errAny?.message;
     const code =
       (isAppErr && error.code) ||
       (typeof errAny?.code === "string" && errAny.code) ||
@@ -178,8 +184,7 @@ export function createHandleError(serviceName = SERVICE_NAME) {
       resolvedStatus >= 500
         ? "เกิดข้อผิดพลาดภายในระบบ กรุณาลองใหม่อีกครั้ง"
         : (isAppErr ? error.message : null) ||
-          (typeof errAny?.message === "string" && errAny.message.trim()) ||
-          message ||
+          (typeof message === "string" && message.trim()) ||
           "เกิดข้อผิดพลาด";
 
     return {

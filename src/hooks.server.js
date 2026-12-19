@@ -1,12 +1,12 @@
 import PocketBase from "pocketbase";
-import { getPocketBaseUrl, adminPocketBase } from "$lib/server/pocketbase";
-import { SESSION_COOKIE, getSessionUser, jwtUserId } from "$lib/server/session";
-import { getUserRoles, isBorrowlyAdmin } from "$lib/roles";
+import { getPocketBaseUrl, adminPocketBase } from "#lib/server/pocketbase";
+import { SESSION_COOKIE, getSessionUser, jwtUserId } from "#lib/server/session";
+import { getUserRoles, isBorrowlyAdmin } from "#lib/roles";
 import {
   generateRequestId,
   createHandleError,
   logError,
-} from "$lib/server/error";
+} from "#lib/server/error";
 
 function resolveEmail(record) {
   if (record.email) return record.email;

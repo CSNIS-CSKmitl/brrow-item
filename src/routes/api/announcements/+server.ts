@@ -1,9 +1,8 @@
 import { json } from "@sveltejs/kit";
 import { createHash } from "node:crypto";
 import PocketBase from "pocketbase";
-import { env } from "$env/dynamic/private";
-import { env as publicEnv } from "$env/dynamic/public";
-const pbUrl = env.POCKETBASE_URL ?? publicEnv.PUBLIC_POCKETBASE_URL ?? "";
+import { env } from "node:process";
+const pbUrl = env.POCKETBASE_URL ?? env.PUBLIC_POCKETBASE_URL ?? "";
 async function pb() {
   const x = new PocketBase(pbUrl);
   if (env.PB_ADMIN_EMAIL && env.PB_ADMIN_PASSWORD)

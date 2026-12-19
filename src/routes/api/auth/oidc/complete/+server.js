@@ -1,10 +1,10 @@
 import { json } from "@sveltejs/kit";
 import PocketBase from "pocketbase";
 import crypto from "node:crypto";
-import { env } from "$env/dynamic/private";
-import { adminPocketBase, getPocketBaseUrl } from "$lib/server/pocketbase";
-import { AppError, jsonErrorResponse } from "$lib/server/error";
-import { SESSION_COOKIE, cacheSessionUser } from "$lib/server/session";
+import { env } from "node:process";
+import { adminPocketBase, getPocketBaseUrl } from "#lib/server/pocketbase";
+import { AppError, jsonErrorResponse } from "#lib/server/error";
+import { SESSION_COOKIE, cacheSessionUser } from "#lib/server/session";
 
 const DEFAULT_USER_TYPE_ID = "000000000000001";
 const DEFAULT_OIDC_USERINFO_URL =

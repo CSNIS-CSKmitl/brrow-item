@@ -1,7 +1,7 @@
 <script>
   import { slide } from 'svelte/transition';
   import { CalendarClock, Check, Clock, MapPin, AlertTriangle, PackageCheck } from '@lucide/svelte';
-  import { Button } from '$lib/components/ui';
+  import { Button } from '#lib/components/ui';
   import {
     PICKUP_LOCATION,
     MORNING_SLOTS,

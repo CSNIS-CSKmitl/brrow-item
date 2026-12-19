@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { adminPocketBase } from '../../../../lib/server/pocketbase.js';
-import { AppError, jsonErrorResponse } from '$lib/server/error';
+import { AppError, jsonErrorResponse } from '#lib/server/error';
 import { resolveBorrowerEmail, sendDueReminderEmail } from '../../../../lib/server/notification.js';
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;

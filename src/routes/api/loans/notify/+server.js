@@ -1,14 +1,14 @@
 import { json } from "@sveltejs/kit";
-import { env } from "$env/dynamic/private";
-import { adminPocketBase } from "$lib/server/pocketbase";
-import { AppError, jsonErrorResponse } from "$lib/server/error";
-import { isBorrowlyAdmin } from "$lib/roles";
+import { env } from "node:process";
+import { adminPocketBase } from "#lib/server/pocketbase";
+import { AppError, jsonErrorResponse } from "#lib/server/error";
+import { isBorrowlyAdmin } from "#lib/roles";
 import {
   resolveBorrowerEmail,
   resolveLoanRecipients,
   sendBorrowerStatusEmail,
   sendLoanNotificationEmail,
-} from "$lib/server/notification";
+} from "#lib/server/notification";
 
 const ALLOWED_EVENTS = new Set([
   "created",

@@ -8,7 +8,7 @@
     AdminItemsManager,
     AdminItemModal,
     AdminReturnConfirmModal,
-  } from '$lib/components/admin';
+  } from '#lib/components/admin';
   import { items, user, toastMessage, loadItems } from '../../lib/stores.js';
   import {
     createItem,

@@ -1,5 +1,5 @@
 import { json } from "@sveltejs/kit";
-import { AppError, jsonErrorResponse } from "$lib/server/error";
+import { AppError, jsonErrorResponse } from "#lib/server/error";
 
 export async function GET({ locals }) {
   if (!locals.user) {

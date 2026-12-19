@@ -1,14 +1,14 @@
 <script>
   import '../app.css';
-  import { version } from '$app/environment';
+  import { version } from '$app/env';
   import { onNavigate } from '$app/navigation';
   import { onDestroy } from 'svelte';
   import { fly } from 'svelte/transition';
   import { CheckCircle2, AlertCircle, X } from '@lucide/svelte';
   import { page } from '$app/state';
-  import { Header, AnnouncementCenter, UnauthorizedPage } from '$lib/components/layout';
-  import { LoanPanel } from '$lib/components/loans';
-  import { LegalConsent } from '$lib/components/legal';
+  import { Header, AnnouncementCenter, UnauthorizedPage } from '#lib/components/layout';
+  import { LoanPanel } from '#lib/components/loans';
+  import { LegalConsent } from '#lib/components/legal';
   import {
     user,
     canAdmin,

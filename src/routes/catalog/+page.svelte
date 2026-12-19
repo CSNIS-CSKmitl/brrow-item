@@ -2,8 +2,8 @@
   import { onDestroy } from "svelte";
   import { fade, scale } from "svelte/transition";
   import { Search, X, SlidersHorizontal, PackageOpen } from "@lucide/svelte";
-  import { ItemCard } from "$lib/components/loans";
-  import { Button } from "$lib/components/ui";
+  import { ItemCard } from "#lib/components/loans";
+  import { Button } from "#lib/components/ui";
   import { items, itemsLoaded, itemsLoading, selectedItems, toggleItem } from "../../lib/stores.js";
 
   const PAGE_SIZE = 12;

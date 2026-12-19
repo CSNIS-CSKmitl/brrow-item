@@ -1,9 +1,9 @@
 <script>
   import { slide } from 'svelte/transition';
   import { Check, Download, PackageOpen, RotateCcw, X } from '@lucide/svelte';
-  import { Button } from '$lib/components/ui';
-  import { LoanItemsList, LoanStepper } from '$lib/components/loans';
-  import { CaretakerPickupPanel } from '$lib/components/pickup';
+  import { Button } from '#lib/components/ui';
+  import { LoanItemsList, LoanStepper } from '#lib/components/loans';
+  import { CaretakerPickupPanel } from '#lib/components/pickup';
   import { formatDateTime } from '../../csv.js';
   import { getStatusBadgeClass, getStatusDotClass } from '../../status.js';
   import { isRequestOverdue, isActivelyBorrowed } from '../../admin-stats.js';
