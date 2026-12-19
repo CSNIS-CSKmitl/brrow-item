@@ -351,8 +351,8 @@ export async function getTeachers() {
 
 export async function getLoanRequests(status = "", teacherId = null) {
   const filters = [];
-  if (status) filters.push(`status = "${status}"`);
-  if (teacherId) filters.push(`teacher = "${teacherId}"`);
+  if (status) filters.push(pb.filter("status = {:status}", { status }));
+  if (teacherId) filters.push(pb.filter("teacher = {:teacherId}", { teacherId }));
   const filter = filters.join(" && ");
   return pb
     .collection("loan_requests")
@@ -368,7 +368,7 @@ export async function getMyLoanRequests() {
   const userId = pb.authStore.record?.id;
   if (!userId) return [];
   return pb.collection("loan_requests").getFullList({
-    filter: `requester = "${userId}"`,
+    filter: pb.filter("requester = {:userId}", { userId }),
     sort: "-created",
     expand: "requester,teacher,caretaker,items",
     requestKey: null,
@@ -506,7 +506,7 @@ export async function updateLoanStatus(id, status, comment = "", options = {}) {
     if (status === "returned") {
       const items = await pb
         .collection("loan_items")
-        .getFullList({ filter: `request = "${id}"` });
+        .getFullList({ filter: pb.filter("request = {:id}", { id }) });
       for (const it of items) {
         await pb.collection("loan_items").update(it.id, {
           status: "returned",
@@ -516,21 +516,21 @@ export async function updateLoanStatus(id, status, comment = "", options = {}) {
     } else if (status === "approved") {
       const items = await pb
         .collection("loan_items")
-        .getFullList({ filter: `request = "${id}"` });
+        .getFullList({ filter: pb.filter("request = {:id}", { id }) });
       for (const it of items) {
         await pb.collection("loan_items").update(it.id, { status: "borrowed" });
       }
     } else if (status === "rejected") {
       const items = await pb
         .collection("loan_items")
-        .getFullList({ filter: `request = "${id}"` });
+        .getFullList({ filter: pb.filter("request = {:id}", { id }) });
       for (const it of items) {
         await pb.collection("loan_items").update(it.id, { status: "rejected" });
       }
     } else if (status === "cancelled") {
       const items = await pb
         .collection("loan_items")
-        .getFullList({ filter: `request = "${id}"` });
+        .getFullList({ filter: pb.filter("request = {:id}", { id }) });
       for (const it of items) {
         await pb
           .collection("loan_items")
@@ -676,7 +676,7 @@ export async function updateLoanQuantities(id, quantities) {
   try {
     const loanItems = await pb
       .collection("loan_items")
-      .getFullList({ filter: `request = "${id}"` });
+      .getFullList({ filter: pb.filter("request = {:id}", { id }) });
     for (const [itemId, qty] of Object.entries(quantities)) {
       const match = loanItems.find((li) => li.item === itemId);
       if (match) {

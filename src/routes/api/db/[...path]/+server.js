@@ -6,7 +6,20 @@ export const trailingSlash = "ignore";
 
 export const fallback = async ({ request, fetch, url, cookies, locals }) => {
   const pbUrl = getPocketBaseUrl();
-  let subPath = url.pathname.replace(/^\/api\/db/, "") || "/";
+  let subPath = (url.pathname.replace(/^\/api\/db/, "") || "/").replace(/\/{2,}/g, "/");
+  if (
+    subPath === "/api/collections" ||
+    subPath.startsWith("/api/collections/_superusers") ||
+    subPath.startsWith("/api/_superusers") ||
+    subPath.startsWith("/api/admins") ||
+    subPath.startsWith("/api/settings") ||
+    subPath.startsWith("/api/backups") ||
+    subPath.startsWith("/api/crons") ||
+    subPath.startsWith("/api/filesystem") ||
+    subPath.startsWith("/api/logs")
+  ) {
+    return new Response(null, { status: 404 });
+  }
   if (subPath === "/_") subPath = "/_/";
 
   const targetUrl = `${pbUrl.replace(/\/+$/, "")}${subPath}${url.search}`;

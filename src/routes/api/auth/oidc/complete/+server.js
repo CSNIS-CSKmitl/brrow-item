@@ -10,7 +10,6 @@ const DEFAULT_USER_TYPE_ID = "000000000000001";
 const DEFAULT_OIDC_USERINFO_URL =
   "https://api.science.kmitl.ac.th/iam/oidc2/userinfo";
 const ROLE_MAP = {
-  admin: "000000000000000",
   student: "000000000000001",
   students: "000000000000001",
   teacher: "000000000000002",
@@ -18,12 +17,8 @@ const ROLE_MAP = {
   guest: "000000000000003",
   guests: "000000000000003",
   staff: "000000000000004",
-  head: "000000000000005",
-  super_admin: "000000000000009",
-  superadmin: "000000000000009",
   reporter: "000000000000010",
   csnis_member: "000000000000011",
-  head_csnis: "000000000000012",
 };
 
 function resolveUserTypeId(identity) {
@@ -86,10 +81,11 @@ export async function POST({ request, cookies, url, locals }) {
 
     if (!record) {
       const admin = await adminPocketBase();
-      const escapedEmail = identityEmail.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
       record = await admin
         .collection("users")
-        .getFirstListItem(`email = "${escapedEmail}"`, { expand: "user_type" })
+        .getFirstListItem(admin.filter("email = {:email}", { email: identityEmail }), {
+          expand: "user_type",
+        })
         .catch(() => null);
       if (!record) {
         const userTypeId = resolveUserTypeId(identity);
