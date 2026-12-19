@@ -5,8 +5,15 @@ import { env } from "node:process";
 const pbUrl = env.POCKETBASE_URL ?? env.PUBLIC_POCKETBASE_URL ?? "";
 async function pb() {
   const x = new PocketBase(pbUrl);
-  if (env.PB_ADMIN_EMAIL && env.PB_ADMIN_PASSWORD)
-    await x.admins.authWithPassword(env.PB_ADMIN_EMAIL, env.PB_ADMIN_PASSWORD);
+  if (env.PB_ADMIN_EMAIL && env.PB_ADMIN_PASSWORD) {
+    try {
+      await x
+        .collection("_superusers")
+        .authWithPassword(env.PB_ADMIN_EMAIL, env.PB_ADMIN_PASSWORD);
+    } catch {
+      await x.admins.authWithPassword(env.PB_ADMIN_EMAIL, env.PB_ADMIN_PASSWORD);
+    }
+  }
   return x;
 }
 export async function GET() {
