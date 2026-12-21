@@ -91,7 +91,24 @@
   }
 </script>
 
-{#if request?.status === 'approved'}
+{#if (request?.status === 'pending_teacher' || request?.status === 'pending_caretaker') && request?.pickup_date && request?.pickup_slot}
+  <div class="mt-3 rounded-xl border border-indigo-200/70 bg-indigo-50/50 dark:border-indigo-500/30 dark:bg-indigo-950/25 px-3.5 py-2.5 text-xs">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="inline-flex items-center gap-1.5 font-bold text-foreground">
+        <CalendarClock size={14} class="text-info" />
+        เวลานัดรับที่ผู้ยืมเสนอ: <span class="text-info">{scheduleText}</span>
+      </span>
+      <span class="inline-flex items-center gap-1 font-semibold text-muted-foreground">
+        <MapPin size={12} />
+        {PICKUP_LOCATION}
+      </span>
+    </div>
+    {#if request.pickup_note}
+      <p class="mt-1 text-muted-foreground">หมายเหตุรับของ: {request.pickup_note}</p>
+    {/if}
+    <p class="mt-1 text-muted-foreground">หลังกดอนุมัติคำขอ สามารถกดยืนยันเวลานัดรับนี้หรือขอเปลี่ยนเวลาได้ทันที</p>
+  </div>
+{:else if request?.status === 'approved'}
   <div class="mt-3 rounded-xl border border-border bg-muted/40 p-3.5 text-sm">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-2">

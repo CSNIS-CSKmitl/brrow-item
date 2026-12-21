@@ -252,6 +252,7 @@ export async function createLoanRequest({
   teacher,
   pickup_date,
   pickup_slot,
+  pickup_note,
 }) {
   const currentUser = pb.authStore.record;
   const currentUserType = getUserType(currentUser);
@@ -278,10 +279,12 @@ export async function createLoanRequest({
     // ถ้า role เป็น นักศึกษา ให้ส่งไปรอ อาจารย์รับทราบก่อน แล้วค่อยไปรอ caretaker อนุมัติ
     teacher: isDirectToCaretaker ? currentUser?.id : teacher,
     status: isDirectToCaretaker ? "pending_caretaker" : "pending_teacher",
-    ...(pickup_date && pickup_slot
+    ...(pickup_date && pickup_slot && isValidPickupDate(pickup_date) && isValidPickupSlot(pickup_slot)
       ? {
           pickup_date,
           pickup_slot,
+          pickup_time: buildPickupIsoTime(pickup_date, pickup_slot),
+          pickup_note: String(pickup_note || "").trim(),
           pickup_status: "pending_caretaker_confirm",
         }
       : {}),
@@ -384,6 +387,16 @@ export async function updateLoanStatus(id, status, comment = "", options = {}) {
   const trimmed = comment ? comment.trim() : "";
   const isTeacherAction = Boolean(options?.asTeacher) || getUserType() === "teachers";
 
+  // Load previous record early for stock sync & preserving borrower-selected pickup schedule on approval
+  let previousRecord = null;
+  if (isAdmin() && (status === "approved" || status === "returned")) {
+    try {
+      previousRecord = await pb.collection("loan_requests").getOne(id);
+    } catch (err) {
+      console.warn("[updateLoanStatus] failed to load previous record for stock sync:", err);
+    }
+  }
+
   if (isTeacherAction) {
     // อาจารย์ใส่เหตุผลเฉพาะตอนไม่รับทราบ (rejected) เท่านั้น
     // ตอนรับทราบ (pending_caretaker) ไม่ต้องมีเหตุผล และกฎ PocketBase ไม่อนุญาตให้แก้ teacherComment
@@ -398,7 +411,8 @@ export async function updateLoanStatus(id, status, comment = "", options = {}) {
     if (status === "approved") {
       if (trimmed) data.asset_tags = trimmed;
       data.approvedAt = new Date().toISOString();
-      data.pickup_status = "pending_user_select";
+      const hasProposedPickup = Boolean(previousRecord?.pickup_date && previousRecord?.pickup_slot);
+      data.pickup_status = hasProposedPickup ? "pending_caretaker_confirm" : "pending_user_select";
     } else if (status === "rejected") {
       if (trimmed) data.adminComment = trimmed;
       data.rejectedAt = new Date().toISOString();
@@ -408,16 +422,6 @@ export async function updateLoanStatus(id, status, comment = "", options = {}) {
 
     if (status === "approved" || status === "returned") {
       if (user) data.caretaker = user;
-    }
-  }
-
-  // Stock management for approved and returned status transitions
-  let previousRecord = null;
-  if (isAdmin() && (status === "approved" || status === "returned")) {
-    try {
-      previousRecord = await pb.collection("loan_requests").getOne(id);
-    } catch (err) {
-      console.warn("[updateLoanStatus] failed to load previous record for stock sync:", err);
     }
   }
 

@@ -4,6 +4,7 @@
   import { LoanItemsList, LoanStepper } from '#lib/components/loans';
   import { items as mockItems } from '../../mock-data.js';
   import { formatDateTime } from '../../csv.js';
+  import { formatPickupSchedule, PICKUP_LOCATION } from '../../pickup.js';
   import { getStatusBadgeClass, getStatusDotClass } from '../../status.js';
 
   let {
@@ -77,6 +78,11 @@
 
       <LoanItemsList {request} {allItems} />
       <LoanStepper {request} />
+      {#if request.pickup_date && request.pickup_slot}
+        <p class="text-sm text-muted-foreground pt-1">
+          เวลานัดรับที่เสนอ: <b class="text-foreground">{formatPickupSchedule(request)}</b> ({PICKUP_LOCATION})
+        </p>
+      {/if}
       <p class="text-sm text-muted-foreground pt-1">
         กำหนดเวลาคืน: <b class="text-foreground">{formatDateTime(request.dueDate)}</b> · อีเมล: {request.email}
       </p>
