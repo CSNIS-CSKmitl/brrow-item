@@ -3,6 +3,10 @@ import PocketBase from "pocketbase";
 import crypto from "node:crypto";
 import { env } from "node:process";
 import { adminPocketBase, getPocketBaseUrl } from "#lib/server/pocketbase";
+import {
+  isAdminOrSuperadmin,
+  syncMissingStaffNames,
+} from "#lib/server/iam-staff-sync";
 import { AppError, jsonErrorResponse } from "#lib/server/error";
 import { SESSION_COOKIE, cacheSessionUser } from "#lib/server/session";
 
@@ -156,6 +160,10 @@ export async function POST({ request, cookies, url, locals }) {
       maxAge: 60 * 60 * 24 * 7,
     });
     cacheSessionUser(sessionToken, record);
+    if (isAdminOrSuperadmin(record)) {
+      void syncMissingStaffNames(adminPocketBase);
+    }
+
     return json({ ok: true, record });
   } catch (error) {
     const status = Number(error?.status) || 500;
