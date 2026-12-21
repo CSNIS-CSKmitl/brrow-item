@@ -179,7 +179,7 @@
     </button>
 
     <p class="text-center text-xs leading-relaxed text-muted-foreground">
-      ประกาศจะแสดงอีกครั้งเมื่อเปิดหรือรีโหลดเว็บ
+      ประกาศจะแสดงอีกครั้งเมื่อปิดแล้วเปิดเว็บใหม่
     </p>
   </div>
 </dialog>
