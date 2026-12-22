@@ -1,25 +1,28 @@
 import { json } from '@sveltejs/kit';
+import crypto from 'node:crypto';
 import { adminPocketBase } from '../../../../lib/server/pocketbase.js';
 import { AppError, jsonErrorResponse } from '#lib/server/error';
 import { resolveBorrowerEmail, sendDueReminderEmail } from '../../../../lib/server/notification.js';
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
-function isAuthorized(request, url) {
+function isAuthorized(request) {
   const secret = String(process.env.CRON_SECRET || '').trim();
   if (!secret) {
-    // Allow local dev/cron calls when CRON_SECRET is not configured
-    const host = url.hostname || '';
-    return host === 'localhost' || host === '127.0.0.1';
+    return false;
   }
   const authHeader = request.headers.get('authorization') || '';
   const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
-  const querySecret = url.searchParams.get('secret') || '';
-  return bearer === secret || querySecret === secret;
+  const headerSecret = (request.headers.get('x-cron-secret') || '').trim();
+  const candidate = bearer || headerSecret;
+  if (!candidate) return false;
+  const a = Buffer.from(candidate);
+  const b = Buffer.from(secret);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-export async function GET({ request, url, locals }) {
-  if (!isAuthorized(request, url)) {
+export async function GET({ request, locals }) {
+  if (!isAuthorized(request)) {
     return jsonErrorResponse(
       new AppError('ไม่มีสิทธิ์เรียกใช้งานการแจ้งเตือนกำหนดคืน', {
         status: 401,

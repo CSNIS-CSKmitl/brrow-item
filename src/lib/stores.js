@@ -136,10 +136,10 @@ export async function stopRealtime() {
   }
 }
 
-export function handleLogout() {
+export async function handleLogout() {
   initializedUserId = null;
-  stopRealtime();
-  pbLogout();
+  await stopRealtime().catch(() => {});
+  await pbLogout();
   user.set(null);
   authReady.set(true);
   window.location.href = "/login";

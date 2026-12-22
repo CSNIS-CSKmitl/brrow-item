@@ -1,17 +1,28 @@
 import { json } from "@sveltejs/kit";
 import { createHash } from "node:crypto";
-import PocketBase from "pocketbase";
-import { env } from "node:process";
-const pbUrl = env.POCKETBASE_URL ?? env.PUBLIC_POCKETBASE_URL ?? "";
-async function pb() {
-  const x = new PocketBase(pbUrl);
-  if (env.PB_ADMIN_EMAIL && env.PB_ADMIN_PASSWORD)
-    await x.admins.authWithPassword(env.PB_ADMIN_EMAIL, env.PB_ADMIN_PASSWORD);
-  return x;
+import { adminPocketBase } from "#lib/server/pocketbase";
+
+const readRateLimit = new Map<string, { count: number; resetAt: number }>();
+function checkReadRateLimit(key: string): boolean {
+  const now = Date.now();
+  const entry = readRateLimit.get(key);
+  if (!entry || now > entry.resetAt) {
+    if (readRateLimit.size > 5000) {
+      for (const [k, v] of readRateLimit) {
+        if (now > v.resetAt) readRateLimit.delete(k);
+      }
+    }
+    readRateLimit.set(key, { count: 1, resetAt: now + 60_000 });
+    return true;
+  }
+  if (entry.count >= 30) return false;
+  entry.count += 1;
+  return true;
 }
+
 export async function GET() {
   try {
-    const x = await pb();
+    const x = await adminPocketBase();
     const items = await x
       .collection("announcements")
       .getFullList({
@@ -22,7 +33,7 @@ export async function GET() {
       });
     return json({
       items: items.filter(
-        (a) =>
+        (a: any) =>
           !a.targets?.length ||
           a.targets.includes("all") ||
           a.targets.includes("borrowly"),
@@ -34,7 +45,11 @@ export async function GET() {
     return json({ items: [], configured: false });
   }
 }
-export async function POST({ request, locals, getClientAddress }) {
+export async function POST({ request, locals, getClientAddress }: any) {
+  const ip = getClientAddress();
+  if (!checkReadRateLimit(locals.user?.id || ip)) {
+    return json({ ok: false, recorded: false }, { status: 429 });
+  }
   try {
     const p = await request.json();
     const id = String(p.announcement || p.id || "").trim();
@@ -43,12 +58,10 @@ export async function POST({ request, locals, getClientAddress }) {
     const user = locals.user?.id;
     const viewer_hash = createHash("sha256")
       .update(
-        `${user || getClientAddress()}:${request.headers.get("user-agent") || "unknown"}`,
+        `${user || ip}:${request.headers.get("user-agent") || "unknown"}`,
       )
       .digest("hex");
-    await (
-      await pb()
-    )
+    await (await adminPocketBase())
       .collection("announcement_reads")
       .create({
         announcement: id,

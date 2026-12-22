@@ -5,8 +5,10 @@
   import { Button } from '#lib/components/ui';
   import { LoanItemsList, LoanStepper } from '#lib/components/loans';
   import { BorrowerPickupPanel } from '#lib/components/pickup';
-  import { items, teachers, userType, toastMessage } from '../../lib/stores.js';
+  import { items, teachers, user, toastMessage } from '../../lib/stores.js';
   import { getMyLoanRequests, updateMyLoanRequest, cancelLoanRequest, pb } from '../../lib/pocketbase.js';
+  import { canBypassTeacherApproval } from '../../lib/roles.js';
+  import { getNowBangkokDateTimeLocalStr, isValidDueDate } from '../../lib/pickup.js';
   import { extractErrorMessage } from '../../lib/error.js';
   import { exportSingleRequestToCSV, formatDateTime } from '../../lib/csv.js';
   import { getStatusBadgeClass, getStatusDotClass } from '../../lib/status.js';
@@ -18,6 +20,14 @@
   let editError = '';
   let saving = false;
   let unsub = null;
+  let minDueDate = getNowBangkokDateTimeLocalStr();
+
+  $: bypassTeacher = canBypassTeacherApproval($user);
+  $: editDueDateValid = isValidDueDate(editForm.dueDate);
+  $: editDueDateError =
+    editForm.dueDate && !editDueDateValid
+      ? 'ไม่สามารถเลือกวันหรือเวลาคืนในอดีตได้'
+      : '';
 
   const steps = [
     { key: 'pending_teacher', label: 'รอ อจ. รับทราบ' },
@@ -106,6 +116,7 @@
   function startEditing(request) {
     editingId = request.id;
     editError = '';
+    minDueDate = getNowBangkokDateTimeLocalStr();
     let formattedDue = '';
     if (request.dueDate) {
       const d = new Date(request.dueDate.replace(' ', 'T'));
@@ -228,15 +239,28 @@
                   <p class="text-sm font-bold text-foreground">แก้ไขคำขอ</p>
                   <button type="button" class="text-xs font-bold text-muted-foreground" on:click={() => editingId = ''}>ยกเลิก</button>
                 </div>
-                <label>อาจารย์ผู้รับทราบ
-                  <select bind:value={editForm.teacher} required={$userType !== 'teachers'}>
-                    <option value="">เลือก อจ.</option>
-                    {#each $teachers as teacher}
-                      <option value={teacher.id}>{teacher.name ? `${teacher.name}${teacher.email ? ` (${teacher.email})` : ''}` : (teacher.email || teacher.id)}</option>
-                    {/each}
-                  </select>
+                {#if !bypassTeacher}
+                  <label>อาจารย์ผู้รับทราบ
+                    <select bind:value={editForm.teacher} required>
+                      <option value="">เลือก อจ.</option>
+                      {#each $teachers as teacher}
+                        <option value={teacher.id}>{teacher.name ? `${teacher.name}${teacher.email ? ` (${teacher.email})` : ''}` : (teacher.email || teacher.id)}</option>
+                      {/each}
+                    </select>
+                  </label>
+                {/if}
+                <label>วันและเวลาที่ต้องการคืน
+                  <input
+                    type="datetime-local"
+                    min={minDueDate}
+                    bind:value={editForm.dueDate}
+                    class={editDueDateError ? 'border-destructive' : ''}
+                    required
+                  />
+                  {#if editDueDateError}
+                    <p class="mt-1 text-xs font-semibold text-destructive">{editDueDateError}</p>
+                  {/if}
                 </label>
-                <label>วันและเวลาที่ต้องการคืน<input type="datetime-local" bind:value={editForm.dueDate} required /></label>
                 <div>
                   <p class="font-semibold">จำนวนที่ต้องการ</p>
                   <div class="mt-2 space-y-2">
@@ -255,7 +279,7 @@
                 </label>
                 {#if editError}<p class="rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">{editError}</p>{/if}
                 <div class="flex gap-2">
-                  <Button type="submit" size="sm" disabled={saving || !editForm.teacher || !editForm.dueDate}>
+                  <Button type="submit" size="sm" disabled={saving || (!bypassTeacher && !editForm.teacher) || !editForm.dueDate || !editDueDateValid}>
                     {saving ? 'กำลังบันทึก...' : 'บันทึกการแก้ไข'}
                   </Button>
                 </div>

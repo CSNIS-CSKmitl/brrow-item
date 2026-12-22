@@ -6,10 +6,15 @@
   import { fly } from 'svelte/transition';
   import { CheckCircle2, AlertCircle, X } from '@lucide/svelte';
   import { page } from '$app/state';
-  import { Header, AnnouncementCenter, UnauthorizedPage } from '#lib/components/layout';
+  import { Header, AnnouncementCenter, InvalidRolePage, UnauthorizedPage } from '#lib/components/layout';
   import { LoanPanel } from '#lib/components/loans';
   import { LegalConsent } from '#lib/components/legal';
   import { initGlobalUiFeedback } from '#lib/ui-feedback';
+  import {
+    canBypassTeacherApproval,
+    getUserRoles,
+    hasInvalidRoleConfiguration,
+  } from '../lib/roles.js';
   import {
     user,
     canAdmin,
@@ -30,6 +35,14 @@
   $effect(() => initGlobalUiFeedback((msg) => toastMessage.set({ type: 'error', text: msg })));
 
   let path = $derived(page.url.pathname.replace(/\/$/, '') || '/');
+  let isPublicPath = $derived(['/login', '/privacy', '/terms'].includes(path));
+  let isInvalidRole = $derived(
+    Boolean(
+      $user &&
+        !isPublicPath &&
+        (data?.roleInvalid || hasInvalidRoleConfiguration($user)),
+    ),
+  );
   let toastTimer = null;
 
   $effect(() => {
@@ -66,7 +79,7 @@
 <AnnouncementCenter />
 
 <div class="flex min-h-screen flex-col">
-  {#if $user && path !== '/login'}
+  {#if $user && path !== '/login' && !isInvalidRole}
     <Header
       loanCount={$selectedItems.length}
       onOpenLoans={() => ($panelOpen = true)}
@@ -78,7 +91,13 @@
   {/if}
 
   <div class="flex-1">
-    {#if data?.guardFailed}
+    {#if isInvalidRole}
+      <InvalidRolePage
+        user={$user}
+        roles={getUserRoles($user)}
+        onLogout={handleLogout}
+      />
+    {:else if data?.guardFailed}
       <UnauthorizedPage message={data.guardMessage} />
     {:else}
       {#key path}
@@ -89,11 +108,11 @@
     {/if}
   </div>
 
-  {#if $user && path !== '/login'}
+  {#if $user && path !== '/login' && !isInvalidRole}
     <LoanPanel
       selectedItems={$selectedItems}
       teachers={$teachers}
-      isTeacher={$userType === 'teachers' || $userType === 'staff' || $userType === 'head' || $userType === 'super_admin' || $userType === 'superadmin' || $userType === 'admin' || $canAdmin}
+      isTeacher={canBypassTeacherApproval($user)}
       userRole={$userType}
       borrowerName={$user?.name || $user?.email || ''}
       borrowerEmail={$user?.email || ''}

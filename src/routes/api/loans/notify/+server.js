@@ -22,6 +22,34 @@ const ALLOWED_EVENTS = new Set([
   "picked_up",
 ]);
 
+const recentNotifications = new Map();
+const NOTIFY_DEDUP_MS = 60 * 1000;
+const userNotifyLimit = new Map();
+
+function checkNotifyThrottle(userId, id, event) {
+  const now = Date.now();
+  const dedupKey = `${id}:${event}`;
+  const lastSent = recentNotifications.get(dedupKey) || 0;
+  if (now - lastSent < NOTIFY_DEDUP_MS) {
+    return { allowed: false, duplicate: true };
+  }
+  const rate = userNotifyLimit.get(userId);
+  if (!rate || now > rate.resetAt) {
+    userNotifyLimit.set(userId, { count: 1, resetAt: now + 60_000 });
+  } else if (rate.count >= 20) {
+    return { allowed: false, duplicate: false };
+  } else {
+    rate.count += 1;
+  }
+  if (recentNotifications.size > 2000) {
+    for (const [k, ts] of recentNotifications) {
+      if (now - ts >= NOTIFY_DEDUP_MS) recentNotifications.delete(k);
+    }
+  }
+  recentNotifications.set(dedupKey, now);
+  return { allowed: true, duplicate: false };
+}
+
 export async function POST({ request, locals }) {
   if (!locals.user?.id) {
     return jsonErrorResponse(
@@ -97,6 +125,14 @@ export async function POST({ request, locals }) {
         { requestId: locals.requestId, scope: "api/loans/notify", context: { id, event } },
       );
 
+    if (
+      event === "created" &&
+      !["pending_teacher", "pending_caretaker", "approved"].includes(
+        record.status,
+      )
+    ) {
+      return stateConflict();
+    }
     if (event === "teacher_approved" && record.status !== "pending_caretaker") {
       return stateConflict();
     }
@@ -131,6 +167,25 @@ export async function POST({ request, locals }) {
       (record.status !== "approved" || record.pickup_status !== "picked_up")
     ) {
       return stateConflict();
+    }
+
+    const throttle = checkNotifyThrottle(locals.user.id, id, event);
+    if (!throttle.allowed) {
+      if (throttle.duplicate) {
+        return json({
+          ok: true,
+          sent: false,
+          skipped: true,
+          message: "Notification recently sent",
+        });
+      }
+      return jsonErrorResponse(
+        new AppError("ส่งคำขอแจ้งเตือนถี่เกินไป กรุณารอสักครู่", {
+          status: 429,
+          code: "RATE_LIMITED",
+        }),
+        { requestId: locals.requestId, scope: "api/loans/notify" },
+      );
     }
 
     const borrower = record.expand?.requester || locals.user;

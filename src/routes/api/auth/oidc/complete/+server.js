@@ -21,8 +21,6 @@ const ROLE_MAP = {
   guest: "000000000000003",
   guests: "000000000000003",
   staff: "000000000000004",
-  reporter: "000000000000010",
-  csnis_member: "000000000000011",
 };
 
 function resolveUserTypeId(identity) {
@@ -80,34 +78,18 @@ export async function POST({ request, cookies, url, locals }) {
       authData = null;
     }
 
-    let record = authData?.record || null;
-    let sessionToken = authData?.token || payload.token;
-
-    if (!record) {
-      const admin = await adminPocketBase();
-      record = await admin
-        .collection("users")
-        .getFirstListItem(admin.filter("email = {:email}", { email: identityEmail }), {
-          expand: "user_type",
-        })
-        .catch(() => null);
-      if (!record) {
-        const userTypeId = resolveUserTypeId(identity);
-        const randomPassword = crypto.randomBytes(24).toString("hex");
-        record = await admin.collection("users").create(
-          {
-            email: identityEmail,
-            emailVisibility: true,
-            verified: true,
-            name: String(identity.name || identityEmail.split("@")[0]),
-            password: randomPassword,
-            passwordConfirm: randomPassword,
-            user_type: [userTypeId],
-          },
-          { expand: "user_type" },
-        );
-      }
+    if (!authData?.record?.id || !authData?.token) {
+      return jsonErrorResponse(
+        new AppError("ไม่สามารถยืนยันเซสชัน PocketBase จาก OIDC ได้", {
+          status: 401,
+          code: "INVALID_SESSION_TOKEN",
+        }),
+        { requestId: locals.requestId, scope: "api/auth/oidc/complete" },
+      );
     }
+
+    let record = authData.record;
+    const sessionToken = authData.token;
 
     if (
       (payload.record?.id && record.id !== payload.record.id) ||
@@ -160,7 +142,7 @@ export async function POST({ request, cookies, url, locals }) {
       maxAge: 60 * 60 * 24 * 7,
     });
     cacheSessionUser(sessionToken, record);
-    if (isAdminOrSuperadmin(record)) {
+    if (isAdminOrSuperadmin(record, identity)) {
       void syncMissingStaffNames(adminPocketBase);
     }
 

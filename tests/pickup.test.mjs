@@ -8,6 +8,8 @@ import {
   isWeekday,
   isValidPickupDate,
   isValidPickupSlot,
+  isValidDueDate,
+  getNowBangkokDateTimeLocalStr,
   buildPickupIsoTime,
   needsUserPickupSelection,
 } from "../src/lib/pickup.js";
@@ -38,6 +40,22 @@ test("isWeekday and isValidPickupDate enforce Mon-Fri and non-past dates", () =>
   assert.equal(isValidPickupDate("2026-11-26", "2026-11-26"), true);
   assert.equal(isValidPickupDate("2026-11-25", "2026-11-26"), false);
   assert.equal(isValidPickupDate("2026-11-28", "2026-11-26"), false);
+});
+
+test("isValidDueDate rejects past dates and past timestamps in Bangkok time", () => {
+  // 2026-12-22 14:30:45 +07:00
+  const now = new Date("2026-12-22T07:30:45.000Z");
+  assert.equal(getNowBangkokDateTimeLocalStr(now), "2026-12-22T14:30");
+
+  assert.equal(isValidDueDate("2026-12-21T16:00", now), false);
+  assert.equal(isValidDueDate("2026-12-21", now), false);
+  assert.equal(isValidDueDate("2026-12-22T14:29", now), false);
+  assert.equal(isValidDueDate("2026-12-22T14:30", now), true);
+  assert.equal(isValidDueDate("2026-12-22T16:00", now), true);
+  assert.equal(isValidDueDate("2026-12-23T09:00", now), true);
+  assert.equal(isValidDueDate("2026-12-22", now), true);
+  assert.equal(isValidDueDate("", now), false);
+  assert.equal(isValidDueDate("not-a-date", now), false);
 });
 
 test("buildPickupIsoTime produces Bangkok +07:00 ISO timestamp", () => {

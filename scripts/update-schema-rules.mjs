@@ -65,13 +65,13 @@ async function run() {
   const loanReqCol = await pb.collections.getOne("loan_requests");
 
   const adminExpr =
-    '(@request.auth.user_type.type ?= "super_admin" || @request.auth.user_type.type ?= "superadmin" || @request.auth.user_type.type ?= "head" || @request.auth.user_type.type ?= "admin" || @request.auth.user_type ?= "000000000000009" || @request.auth.user_type ?= "000000000000005" || @request.auth.user_type ?= "000000000000000")';
+    '(@request.auth.user_type.type ?= "super_admin" || @request.auth.user_type.type ?= "superadmin" || @request.auth.user_type.type ?= "head" || @request.auth.user_type ?= "000000000000009" || @request.auth.user_type ?= "000000000000005")';
 
   const targetLoanReqListRule = `@request.auth.id != "" && (requester = @request.auth.id || teacher = @request.auth.id || caretaker = @request.auth.id || ${adminExpr})`;
   const targetLoanReqViewRule = `@request.auth.id != "" && (requester = @request.auth.id || teacher = @request.auth.id || caretaker = @request.auth.id || ${adminExpr})`;
   const targetLoanReqDeleteRule = `@request.auth.id != "" && ${adminExpr}`;
 
-  const targetLoanReqCreateRule = `@request.auth.id != "" && @request.body.requester = @request.auth.id && (@request.body.status = "pending_teacher" || ((@request.auth.user_type.type ?= "teachers" || @request.auth.user_type.type ?= "staff" || @request.auth.user_type.type ?= "head" || @request.auth.user_type.type ?= "super_admin" || @request.auth.user_type.type ?= "superadmin" || @request.auth.user_type.type ?= "admin" || @request.auth.user_type ?= "000000000000000" || @request.auth.user_type ?= "000000000000002" || @request.auth.user_type ?= "000000000000004" || @request.auth.user_type ?= "000000000000005" || @request.auth.user_type ?= "000000000000009") && @request.body.status = "pending_caretaker" && @request.body.teacher = @request.auth.id) || (${adminExpr} && @request.body.status = "approved" && @request.body.teacher = @request.auth.id && @request.body.caretaker = @request.auth.id))`;
+  const targetLoanReqCreateRule = `@request.auth.id != "" && @request.body.requester = @request.auth.id && (@request.body.status = "pending_teacher" || ((@request.auth.user_type.type ?= "teachers" || @request.auth.user_type.type ?= "staff" || @request.auth.user_type.type ?= "head" || @request.auth.user_type.type ?= "super_admin" || @request.auth.user_type.type ?= "superadmin" || @request.auth.user_type ?= "000000000000002" || @request.auth.user_type ?= "000000000000004" || @request.auth.user_type ?= "000000000000005" || @request.auth.user_type ?= "000000000000009") && @request.body.status = "pending_caretaker" && @request.body.teacher = @request.auth.id) || (${adminExpr} && @request.body.status = "approved" && @request.body.teacher = @request.auth.id && @request.body.caretaker = @request.auth.id))`;
 
   const targetLoanReqUpdateRule =
     `(requester = @request.auth.id && (status = "pending_teacher" || status = "pending_caretaker") && (@request.body.status:changed = false || @request.body.status = "cancelled") && @request.body.requester:changed = false && @request.body.borrowerName:changed = false && @request.body.email:changed = false && @request.body.items:changed = false && @request.body.caretaker:changed = false && @request.body.teacherComment:changed = false && @request.body.adminComment:changed = false)` +
@@ -225,16 +225,11 @@ async function run() {
   console.log("\n--- 2. Checking loan_items ---");
   const loanItemsCol = await pb.collections.getOne("loan_items");
   const targetItemRules = {
-    listRule:
-      '@request.auth.id != "" && (request.requester = @request.auth.id || request.teacher = @request.auth.id || request.caretaker = @request.auth.id || @request.auth.user_type.type = "superadmin" || @request.auth.user_type.type = "admin" || @request.auth.user_type = "000000000000009" || @request.auth.user_type = "000000000000000")',
-    viewRule:
-      '@request.auth.id != "" && (request.requester = @request.auth.id || request.teacher = @request.auth.id || request.caretaker = @request.auth.id || @request.auth.user_type.type = "superadmin" || @request.auth.user_type.type = "admin" || @request.auth.user_type = "000000000000009" || @request.auth.user_type = "000000000000000")',
-    createRule:
-      '@request.auth.id != "" && (request.requester = @request.auth.id || @request.auth.user_type.type = "superadmin" || @request.auth.user_type.type = "admin" || @request.auth.user_type = "000000000000009" || @request.auth.user_type = "000000000000000" || @request.auth.user_type.type = "teachers")',
-    updateRule:
-      '@request.auth.id != "" && (@request.auth.user_type.type = "superadmin" || @request.auth.user_type.type = "admin" || @request.auth.user_type = "000000000000009" || @request.auth.user_type = "000000000000000" || (request.requester = @request.auth.id && request.status = "pending_teacher"))',
-    deleteRule:
-      '@request.auth.id != "" && (@request.auth.user_type.type = "superadmin" || @request.auth.user_type.type = "admin" || @request.auth.user_type = "000000000000009" || @request.auth.user_type = "000000000000000" || (request.requester = @request.auth.id && request.status = "pending_teacher"))',
+    listRule: `@request.auth.id != "" && (request.requester = @request.auth.id || request.teacher = @request.auth.id || request.caretaker = @request.auth.id || ${adminExpr})`,
+    viewRule: `@request.auth.id != "" && (request.requester = @request.auth.id || request.teacher = @request.auth.id || request.caretaker = @request.auth.id || ${adminExpr})`,
+    createRule: `@request.auth.id != "" && (request.requester = @request.auth.id || ${adminExpr} || @request.auth.user_type.type ?= "teachers")`,
+    updateRule: `@request.auth.id != "" && (${adminExpr} || (request.requester = @request.auth.id && request.status = "pending_teacher"))`,
+    deleteRule: `@request.auth.id != "" && (${adminExpr} || (request.requester = @request.auth.id && request.status = "pending_teacher"))`,
   };
 
   if (loanItemsCol) {
@@ -292,12 +287,9 @@ async function run() {
   const targetItemsRules = {
     listRule: '@request.auth.id != ""',
     viewRule: '@request.auth.id != ""',
-    createRule:
-      '@request.auth.id != "" && (@request.auth.user_type.type = "superadmin" || @request.auth.user_type.type = "admin" || @request.auth.user_type = "000000000000009" || @request.auth.user_type = "000000000000000")',
-    updateRule:
-      '@request.auth.id != "" && (@request.auth.user_type.type = "superadmin" || @request.auth.user_type.type = "admin" || @request.auth.user_type = "000000000000009" || @request.auth.user_type = "000000000000000")',
-    deleteRule:
-      '@request.auth.id != "" && (@request.auth.user_type.type = "superadmin" || @request.auth.user_type.type = "admin" || @request.auth.user_type = "000000000000009" || @request.auth.user_type = "000000000000000")',
+    createRule: `@request.auth.id != "" && ${adminExpr}`,
+    updateRule: `@request.auth.id != "" && ${adminExpr}`,
+    deleteRule: `@request.auth.id != "" && ${adminExpr}`,
   };
 
   let itemsChanged = false;
@@ -352,13 +344,21 @@ async function run() {
   // 5. Update push_queue (system only)
   console.log("\n--- 5. Checking push_queue ---");
   const pushQueueCol = await pb.collections.getOne("push_queue");
-  if (pushQueueCol.createRule !== null) {
+  const pqPatch = {};
+  for (const rKey of ["listRule", "viewRule", "createRule", "updateRule", "deleteRule"]) {
+    if (pushQueueCol[rKey] !== null) {
+      pqPatch[rKey] = null;
+    }
+  }
+  if (Object.keys(pqPatch).length > 0) {
     if (apply) {
-      await pb.collections.update(pushQueueCol.id, { createRule: null });
-      console.log("✅ [push_queue] createRule set to null (system only)");
+      await pb.collections.update(pushQueueCol.id, pqPatch);
+      console.log("✅ [push_queue] all rules set to null (system only)");
+    } else {
+      console.log("ℹ️  [push_queue] Changes pending (use --apply to execute)");
     }
   } else {
-    console.log("✅ [push_queue] createRule already system only");
+    console.log("✅ [push_queue] all rules already system only");
   }
 
   console.log(

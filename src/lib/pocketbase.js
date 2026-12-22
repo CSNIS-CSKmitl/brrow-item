@@ -4,7 +4,14 @@ import {
   isValidPickupDate,
   isValidPickupSlot,
   buildPickupIsoTime,
+  isValidDueDate,
 } from "./pickup.js";
+import {
+  canBypassTeacherApproval,
+  hasInvalidRoleConfiguration,
+} from "./roles.js";
+
+export { canBypassTeacherApproval, hasInvalidRoleConfiguration };
 
 // Use the same-origin proxy in the browser, as the other production apps do.
 // This avoids CORS and keeps the PocketBase host private behind the web server.
@@ -106,11 +113,16 @@ export async function hydrateCurrentUser(
   }
 }
 
-export function logout() {
+export async function logout() {
   pb.authStore.clear();
-  void fetch("/api/auth/logout", { redirect: "manual" }).catch((err) => {
+  try {
+    await fetch("/api/auth/logout", {
+      method: "POST",
+      credentials: "same-origin",
+    });
+  } catch (err) {
     console.warn("[logout] /api/auth/logout failed:", err);
-  });
+  }
 }
 
 export function getUserRoles(record = pb.authStore.record) {
@@ -165,11 +177,13 @@ function addIdRole(id, set) {
     set.add("super_admin");
   }
   if (id === "000000000000010") set.add("reporter");
+  if (id === "000000000000011") set.add("csnis_member");
+  if (id === "000000000000012") set.add("head_csnis");
 }
 
 export function isSuperadmin(record = pb.authStore.record) {
   if (!record) return false;
-  if (record.email === "log@cskmitl.com") return true;
+  if (hasInvalidRoleConfiguration(record)) return false;
   const roles = getUserRoles(record);
   return (
     roles.includes("superadmin") ||
@@ -180,7 +194,7 @@ export function isSuperadmin(record = pb.authStore.record) {
 
 export function isAdmin(record = pb.authStore.record) {
   if (!record) return false;
-  if (record.email === "log@cskmitl.com") return true;
+  if (hasInvalidRoleConfiguration(record)) return false;
   const roles = getUserRoles(record);
   return (
     roles.includes("superadmin") ||
@@ -201,10 +215,10 @@ export function getUserType(record = pb.authStore.record) {
   if (roles.includes("head")) return "head";
   if (roles.includes("super_admin") || roles.includes("superadmin"))
     return "super_admin";
-  if (roles.includes("admin")) return "admin";
   if (roles.includes("teachers") || roles.includes("teacher"))
     return "teachers";
   if (roles.includes("staff")) return "staff";
+  if (roles.includes("admin")) return "admin";
   if (roles.includes("students") || roles.includes("student"))
     return "students";
   if (roles.includes("guests") || roles.includes("guest")) return "guests";
@@ -255,15 +269,19 @@ export async function createLoanRequest({
   pickup_note,
 }) {
   const currentUser = pb.authStore.record;
-  const currentUserType = getUserType(currentUser);
-  const isAdm = isAdmin(currentUser);
-  const isDirectToCaretaker =
-    currentUserType === "teachers" ||
-    currentUserType === "staff" ||
-    currentUserType === "head" ||
-    currentUserType === "super_admin" ||
-    currentUserType === "admin" ||
-    isAdm;
+  if (hasInvalidRoleConfiguration(currentUser)) {
+    throw new Error(
+      "Role ของบัญชีไม่ถูกต้อง กรุณาติดต่อผู้ดูแลระบบเพื่อเพิ่มบทบาทหลักให้บัญชี",
+    );
+  }
+  const isDirectToCaretaker = canBypassTeacherApproval(currentUser);
+
+  if (!isDirectToCaretaker && !String(teacher || "").trim()) {
+    throw new Error("กรุณาเลือกอาจารย์ผู้รับทราบคำขอ");
+  }
+  if (!isValidDueDate(dueDate)) {
+    throw new Error("วันและเวลาที่ต้องการคืนต้องไม่เป็นวันหรือเวลาในอดีต");
+  }
 
   const request = {
     items: items || itemIds,
@@ -275,8 +293,8 @@ export async function createLoanRequest({
     dueDate: normalizeDateTimeForPocketBase(dueDate),
     note,
     requester: currentUser?.id,
-    // ถ้า role เป็น อาจารย์/บุคลากร/head/admin ไม่ต้องเลือกอาจารย์ผู้รับทราบ ให้ส่งตรงไปรอ caretaker (superadmin) อนุมัติ
-    // ถ้า role เป็น นักศึกษา ให้ส่งไปรอ อาจารย์รับทราบก่อน แล้วค่อยไปรอ caretaker อนุมัติ
+    // เฉพาะ อาจารย์/บุคลากร/head/super_admin ที่ไม่ต้องเลือกอาจารย์ผู้รับทราบ ให้ส่งตรงไปรอ caretaker อนุมัติ
+    // ยศ admin อย่างเดียว (หรือ admin + students) และนักศึกษา ต้องส่งให้อาจารย์รับทราบก่อนเสมอ
     teacher: isDirectToCaretaker ? currentUser?.id : teacher,
     status: isDirectToCaretaker ? "pending_caretaker" : "pending_teacher",
     ...(pickup_date && pickup_slot && isValidPickupDate(pickup_date) && isValidPickupSlot(pickup_slot)
@@ -556,6 +574,14 @@ export async function updateMyLoanRequest(
   id,
   { dueDate, note, teacher, quantities },
 ) {
+  if (hasInvalidRoleConfiguration(pb.authStore.record)) {
+    throw new Error(
+      "Role ของบัญชีไม่ถูกต้อง กรุณาติดต่อผู้ดูแลระบบเพื่อเพิ่มบทบาทหลักให้บัญชี",
+    );
+  }
+  if (!isValidDueDate(dueDate)) {
+    throw new Error("วันและเวลาที่ต้องการคืนต้องไม่เป็นวันหรือเวลาในอดีต");
+  }
   return pb
     .collection("loan_requests")
     .update(

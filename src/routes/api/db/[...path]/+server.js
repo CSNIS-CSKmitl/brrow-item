@@ -4,23 +4,59 @@ import { SESSION_COOKIE } from "#lib/server/session";
 
 export const trailingSlash = "ignore";
 
+function normalizeSubPath(pathname) {
+  let decoded = pathname.replace(/^\/api\/db/, "") || "/";
+  try {
+    decoded = decodeURIComponent(decoded);
+  } catch {
+    return null;
+  }
+  if (decoded.includes("\0") || decoded.includes("\\")) return null;
+  const segments = decoded.split("/");
+  const normalized = [];
+  for (const seg of segments) {
+    if (!seg || seg === ".") continue;
+    if (seg === "..") return null;
+    normalized.push(seg);
+  }
+  return "/" + normalized.join("/");
+}
+
+function isAllowedDbPath(subPath, method) {
+  if (
+    subPath === "/api/realtime" ||
+    subPath === "/api/oauth2-redirect" ||
+    subPath === "/api/collections/users/auth-methods" ||
+    subPath === "/api/collections/users/auth-with-password" ||
+    subPath === "/api/collections/users/auth-with-oauth2" ||
+    subPath === "/api/collections/users/auth-refresh"
+  ) {
+    return true;
+  }
+  if (
+    /^\/api\/collections\/(users|items|loan_requests|loan_items)\/records(?:\/[a-zA-Z0-9_-]+)?$/.test(
+      subPath,
+    )
+  ) {
+    return true;
+  }
+  if (
+    method === "GET" &&
+    /^\/api\/files\/(items|users|pbc_[a-zA-Z0-9_]+)\/[a-zA-Z0-9_-]+\/[^/]+$/.test(
+      subPath,
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export const fallback = async ({ request, fetch, url, cookies, locals }) => {
   const pbUrl = getPocketBaseUrl();
-  let subPath = (url.pathname.replace(/^\/api\/db/, "") || "/").replace(/\/{2,}/g, "/");
-  if (
-    subPath === "/api/collections" ||
-    subPath.startsWith("/api/collections/_superusers") ||
-    subPath.startsWith("/api/_superusers") ||
-    subPath.startsWith("/api/admins") ||
-    subPath.startsWith("/api/settings") ||
-    subPath.startsWith("/api/backups") ||
-    subPath.startsWith("/api/crons") ||
-    subPath.startsWith("/api/filesystem") ||
-    subPath.startsWith("/api/logs")
-  ) {
+  const subPath = normalizeSubPath(url.pathname);
+  if (!subPath || !isAllowedDbPath(subPath, request.method)) {
     return new Response(null, { status: 404 });
   }
-  if (subPath === "/_") subPath = "/_/";
 
   const targetUrl = `${pbUrl.replace(/\/+$/, "")}${subPath}${url.search}`;
 
@@ -29,6 +65,7 @@ export const fallback = async ({ request, fetch, url, cookies, locals }) => {
     if (
       ![
         "host",
+        "cookie",
         "accept-encoding",
         "content-length",
         "connection",
@@ -43,16 +80,19 @@ export const fallback = async ({ request, fetch, url, cookies, locals }) => {
     const isPost = request.method === "POST";
     const isAuthRequest =
       isPost &&
-      /\/api\/collections\/users\/(auth-with-password|auth-refresh|auth-with-oauth2)(?:$|\?)/.test(
+      /^\/api\/collections\/users\/(auth-with-password|auth-refresh|auth-with-oauth2)$/.test(
         subPath,
       );
 
-    let body = request.body;
+    let body =
+      request.method !== "GET" && request.method !== "HEAD"
+        ? request.body
+        : undefined;
     if (isAuthRequest) {
       body = await request.clone().arrayBuffer();
     }
 
-    let upstream = await fetch(targetUrl, {
+    const upstream = await fetch(targetUrl, {
       method: request.method,
       headers,
       body: body ? body : undefined,
@@ -61,22 +101,13 @@ export const fallback = async ({ request, fetch, url, cookies, locals }) => {
       duplex: body ? "half" : undefined,
     });
 
-    if ([301, 302, 307, 308].includes(upstream.status)) {
-      const loc = upstream.headers.get("location");
-      if (loc === "/_/" || loc === "/_" || loc?.endsWith("/_/")) {
-        upstream = await fetch(`${pbUrl.replace(/\/+$/, "")}/_/${url.search}`, {
-          method: "GET",
-          headers,
-        });
-      }
-    }
-
     const responseHeaders = new Headers(upstream.headers);
     for (const key of [
       "content-encoding",
       "content-length",
       "connection",
       "transfer-encoding",
+      "set-cookie",
     ]) {
       responseHeaders.delete(key);
     }

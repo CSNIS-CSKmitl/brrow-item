@@ -1,6 +1,10 @@
 import { json } from "@sveltejs/kit";
 import PocketBase from "pocketbase";
-import { getPocketBaseUrl } from "#lib/server/pocketbase";
+import { adminPocketBase, getPocketBaseUrl } from "#lib/server/pocketbase";
+import {
+  isAdminOrSuperadmin,
+  syncMissingStaffNames,
+} from "#lib/server/iam-staff-sync";
 import { AppError, jsonErrorResponse } from "#lib/server/error";
 import {
   SESSION_COOKIE,
@@ -22,11 +26,13 @@ export async function POST({ request, cookies, url, locals }) {
     pb.authStore.save(payload.token);
 
     let user;
+    let authRecord = payload.record;
     try {
       const auth = await pb
         .collection("users")
         .authRefresh({ expand: "user_type" });
-      user = cacheSessionUser(payload.token, auth.record || payload.record);
+      authRecord = auth.record || payload.record;
+      user = cacheSessionUser(payload.token, authRecord);
     } catch (err) {
       return jsonErrorResponse(
         new AppError("โทเคนเซสชันไม่ถูกต้องหรือหมดอายุ", {
@@ -55,6 +61,10 @@ export async function POST({ request, cookies, url, locals }) {
       secure: url.protocol === "https:",
       maxAge: 60 * 60 * 24 * 7,
     });
+
+    if (isAdminOrSuperadmin(authRecord)) {
+      void syncMissingStaffNames(adminPocketBase);
+    }
 
     return json({ ok: true, record: user });
   } catch (err) {

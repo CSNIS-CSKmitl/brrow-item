@@ -14,7 +14,7 @@
 
   function getRedirectTarget() {
     const raw = page.url.searchParams.get('redirect') || '/';
-    return raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/login') ? raw : '/';
+    return raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/\\') && !raw.startsWith('/login') ? raw : '/';
   }
 
   async function handleSubmit() {

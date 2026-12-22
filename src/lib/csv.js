@@ -48,7 +48,9 @@ export function exportRequestsToCSV(
 
   const escapeCSV = (val) => {
     if (val == null) return '""';
-    return `"${String(val).replace(/"/g, '""')}"`;
+    let s = String(val);
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return `"${s.replace(/"/g, '""')}"`;
   };
 
   // แยกหมายเลข MAC ออกเป็น array แต่ละรายการสำหรับแสดงไล่ลงมาแถวถัดไป
@@ -134,8 +136,12 @@ export function exportItemsToCSV(itemsList, filename = "items_catalog.csv") {
     "พร้อมให้ยืม",
     "สถานที่จัดเก็บ",
   ];
-  const escapeCSV = (val) =>
-    val == null ? '""' : `"${String(val).replace(/"/g, '""')}"`;
+  const escapeCSV = (val) => {
+    if (val == null) return '""';
+    let s = String(val);
+    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
 
   const rows = itemsList.map((item) => [
     item.id,

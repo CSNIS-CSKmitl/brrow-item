@@ -90,22 +90,8 @@ export async function getSessionUser(token) {
       if (auth.token) cacheSessionUser(auth.token, user);
     }
     return user;
-  } catch {
-    const uid = jwtUserId(token);
-    if (uid) {
-      try {
-        const record = await pb
-          .collection("users")
-          .getOne(uid, { expand: "user_type" });
-        const user = userFromRecord(record);
-        if (user) {
-          cacheSessionUser(token, user);
-          return user;
-        }
-      } catch (err) {
-        console.warn("[session] fallback user lookup failed:", err?.message || err);
-      }
-    }
+  } catch (err) {
+    console.warn("[session] authRefresh verification failed:", err?.message || err);
     return null;
   }
 }

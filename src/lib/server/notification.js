@@ -1,5 +1,5 @@
 import nodemailer from "nodemailer";
-import { getUserRoles } from "../roles.js";
+import { canBypassTeacherApproval, getUserRoles } from "../roles.js";
 import { PICKUP_LOCATION, formatPickupSchedule } from "../pickup.js";
 
 /**
@@ -82,12 +82,9 @@ export async function resolveLoanRecipients(
   if (event === "teacher_approved" || event === "pickup_proposed") {
     superAdminEmails.forEach((e) => recipients.add(e.toLowerCase().trim()));
   } else if (event === "created") {
-    const borrowerRoles = getUserRoles(borrower);
-    const isTeacherOrStaff = borrowerRoles.some((r) =>
-      ["teacher", "teachers", "staff"].includes(r),
-    );
+    const bypassTeacher = canBypassTeacherApproval(borrower);
 
-    if (!isTeacherOrStaff && teacherEmail && teacherEmail.includes("@")) {
+    if (!bypassTeacher && teacherEmail && teacherEmail.includes("@")) {
       recipients.add(teacherEmail.toLowerCase().trim());
     }
     superAdminEmails.forEach((e) => recipients.add(e.toLowerCase().trim()));

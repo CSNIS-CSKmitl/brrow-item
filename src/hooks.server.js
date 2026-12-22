@@ -1,12 +1,41 @@
 import PocketBase from "pocketbase";
 import { getPocketBaseUrl, adminPocketBase } from "#lib/server/pocketbase";
 import { SESSION_COOKIE, getSessionUser, jwtUserId } from "#lib/server/session";
-import { getUserRoles, isBorrowlyAdmin } from "#lib/roles";
 import {
+  getUserRoles,
+  hasInvalidRoleConfiguration,
+  isBorrowlyAdmin,
+} from "#lib/roles";
+import {
+  AppError,
   generateRequestId,
   createHandleError,
+  jsonErrorResponse,
   logError,
 } from "#lib/server/error";
+
+function isAllowedPathForInvalidRole(pathname, method) {
+  if (
+    pathname === "/api/auth/logout" ||
+    pathname === "/api/session/clear" ||
+    pathname === "/api/auth/session" ||
+    pathname === "/api/auth/oidc/complete" ||
+    pathname === "/api/session"
+  ) {
+    return true;
+  }
+  if (pathname === "/api/announcements" && method === "GET") {
+    return true;
+  }
+  if (
+    /^\/api\/db\/api\/collections\/users\/(auth-refresh|auth-with-password|auth-with-oauth2|auth-methods)(?:$|\?)/.test(
+      pathname,
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
 
 function resolveEmail(record) {
   if (record.email) return record.email;
@@ -72,14 +101,16 @@ export const handle = async ({ event, resolve }) => {
         .collection("users")
         .authRefresh({ expand: "user_type" });
       const full = auth.record;
+      const hasInvalidRole = hasInvalidRoleConfiguration(full);
       event.locals.user = {
         id: full.id,
         email: resolveEmail(full),
         name: full.name || full.username,
         username: full.username,
-        role: resolveRole(full),
+        role: hasInvalidRole ? "invalid" : resolveRole(full),
         roles: getUserRoles(full),
-        isAdmin: isBorrowlyAdmin(full),
+        isAdmin: !hasInvalidRole && isBorrowlyAdmin(full),
+        hasInvalidRole,
         token: auth.token,
       };
     } catch (err) {
@@ -96,8 +127,32 @@ export const handle = async ({ event, resolve }) => {
     event.locals.user = null;
   }
 
+  if (
+    event.locals.user?.hasInvalidRole &&
+    event.url.pathname.startsWith("/api/") &&
+    !isAllowedPathForInvalidRole(event.url.pathname, event.request.method)
+  ) {
+    const blocked = jsonErrorResponse(
+      new AppError(
+        "Role ของบัญชีไม่ถูกต้อง กรุณาติดต่อผู้ดูแลระบบเพื่อเพิ่มบทบาทหลักให้บัญชี",
+        { status: 403, code: "INVALID_ROLE_CONFIGURATION" },
+      ),
+      { requestId, scope: "hooks.invalidRole" },
+    );
+    blocked.headers.set("x-request-id", requestId);
+    return blocked;
+  }
+
   const response = await resolve(event);
   response.headers.set("x-request-id", requestId);
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
+  response.headers.set(
+    "Permissions-Policy",
+    "camera=(), microphone=(), geolocation=()",
+  );
+  response.headers.set("Content-Security-Policy", "frame-ancestors 'none'");
 
   if (
     !event.url.pathname.startsWith("/_app") &&

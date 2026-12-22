@@ -9,9 +9,11 @@
     MORNING_SLOTS,
     AFTERNOON_SLOTS,
     getTodayBangkokDateStr,
+    getNowBangkokDateTimeLocalStr,
     getNextWeekdayDateStr,
     isWeekday,
     isValidPickupDate,
+    isValidDueDate,
     formatPickupSchedule,
   } from '../../pickup.js';
   export let selectedItems = [];
@@ -33,6 +35,15 @@
   let pickupSlot = '';
   let pickupNote = '';
   $: todayBangkok = getTodayBangkokDateStr();
+  let minDueDate = getNowBangkokDateTimeLocalStr();
+  $: if (open) {
+    minDueDate = getNowBangkokDateTimeLocalStr();
+  }
+  $: dueDateValid = isValidDueDate(dueDate);
+  $: dueDateError =
+    dueDate && !dueDateValid
+      ? 'ไม่สามารถเลือกวันหรือเวลาคืนในอดีตได้'
+      : '';
   $: pickupDateValid = isValidPickupDate(pickupDate, todayBangkok);
   $: pickupDateError =
     pickupDate && !isWeekday(pickupDate)
@@ -139,8 +150,8 @@
             <b>
               {#if userRole === 'head'}
                 บัญชีหัวหน้าสาขา (Head)
-              {:else if userRole === 'super_admin' || userRole === 'superadmin' || userRole === 'admin' || $canAdmin}
-                บัญชีผู้ดูแลระบบ (Admin)
+              {:else if userRole === 'super_admin' || userRole === 'superadmin' || $canAdmin}
+                บัญชีผู้ดูแลระบบ (Super Admin)
               {:else if userRole === 'staff'}
                 บัญชีเจ้าหน้าที่ / บุคลากร
               {:else}
@@ -256,8 +267,17 @@
           วันและเวลาที่ต้องการคืน <span class="text-destructive">*</span>
           <div class="relative mt-2">
             <CalendarDays class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={17}/>
-            <input class="!mt-0 w-full rounded-lg border border-input bg-card py-2.5 pr-2.5 pl-10 text-sm" type="datetime-local" bind:value={dueDate} required />
+            <input
+              class="!mt-0 w-full rounded-lg border bg-card py-2.5 pr-2.5 pl-10 text-sm {dueDateError ? 'border-destructive' : 'border-input'}"
+              type="datetime-local"
+              min={minDueDate}
+              bind:value={dueDate}
+              required
+            />
           </div>
+          {#if dueDateError}
+            <p class="mt-1 text-xs font-semibold text-destructive">{dueDateError}</p>
+          {/if}
         </label>
 
         <label>
@@ -269,7 +289,7 @@
     <div class="border-t border-border bg-card p-6">
       <Button
         size="lg"
-        disabled={selectedItems.length === 0 || !borrowerName || !borrowerEmail || (!isTeacher && !teacherId) || !dueDate || !pickupDateValid || !pickupSlot}
+        disabled={selectedItems.length === 0 || !borrowerName || !borrowerEmail || (!isTeacher && !teacherId) || !dueDate || !dueDateValid || !pickupDateValid || !pickupSlot}
         on:click={() => onSubmit({ dueDate, note, teacher: isTeacher ? '' : teacherId, quantities, pickup_date: pickupDate, pickup_slot: pickupSlot, pickup_note: pickupNote })}
       >
         {isTeacher ? 'ส่งคำขอถึงผู้ดูแล (รออนุมัติ)' : 'ส่งคำขอยืม (ให้อาจารย์รับทราบ)'} <ArrowRight size={17}/>

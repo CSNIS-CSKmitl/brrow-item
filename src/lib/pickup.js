@@ -31,6 +31,59 @@ export function getTodayBangkokDateStr(now = new Date()) {
   return `${year}-${month}-${day}`;
 }
 
+export function getNowBangkokDateTimeLocalStr(now = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Bangkok",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(now);
+  const getPart = (type) => parts.find((p) => p.type === type)?.value || "00";
+  return `${getPart("year")}-${getPart("month")}-${getPart("day")}T${getPart("hour")}:${getPart("minute")}`;
+}
+
+export function isValidDueDate(value, now = new Date()) {
+  if (!value) return false;
+  const raw = String(value).trim();
+  if (!raw) return false;
+
+  const todayStr = getTodayBangkokDateStr(now);
+
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) {
+    const [y, m, d] = raw.split("-").map(Number);
+    const check = new Date(Date.UTC(y, m - 1, d));
+    if (
+      check.getUTCFullYear() !== y ||
+      check.getUTCMonth() !== m - 1 ||
+      check.getUTCDate() !== d
+    ) {
+      return false;
+    }
+    return raw >= todayStr;
+  }
+
+  let dt;
+  if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2})?$/.test(raw)) {
+    const normalized = raw.replace(" ", "T");
+    const withSeconds =
+      normalized.length === 16 ? `${normalized}:00` : normalized;
+    dt = new Date(`${withSeconds}+07:00`);
+  } else {
+    dt = new Date(raw.replace(" ", "T"));
+  }
+
+  if (Number.isNaN(dt.getTime())) return false;
+
+  const dueDateBangkokStr = getTodayBangkokDateStr(dt);
+  if (dueDateBangkokStr < todayStr) return false;
+
+  const nowMinuteMs = Math.floor(now.getTime() / 60000) * 60000;
+  return dt.getTime() >= nowMinuteMs;
+}
+
 export function isWeekday(dateStr) {
   if (typeof dateStr !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
     return false;

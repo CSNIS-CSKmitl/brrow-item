@@ -63,6 +63,27 @@ function addIdRole(id, set) {
     set.add("super_admin");
   }
   if (id === "000000000000010") set.add("reporter");
+  if (id === "000000000000011") set.add("csnis_member");
+  if (id === "000000000000012") set.add("head_csnis");
+}
+
+export const NON_STANDALONE_ROLES = new Set([
+  "admin",
+  "head",
+  "csnis_member",
+  "reporter",
+  "head_csnis",
+]);
+
+/**
+ * ตรวจสอบว่าบัญชีมีเฉพาะ role เสริม (admin, head, csnis_member, reporter, head_csnis)
+ * โดยไม่มี base role (เช่น students, teachers, staff, guests, super_admin) หรือไม่
+ */
+export function hasInvalidRoleConfiguration(user) {
+  if (!user) return false;
+  const roles = getUserRoles(user).filter((r) => !isRawRoleId(r));
+  if (roles.length === 0) return false;
+  return roles.every((r) => NON_STANDALONE_ROLES.has(r));
 }
 
 export function hasRole(record, ...targetRoles) {
@@ -126,11 +147,31 @@ export function formatDisplayRole(userOrRoles) {
 
 export function isBorrowlyAdmin(user) {
   if (!user) return false;
-  if (user.email === "log@cskmitl.com") return true;
+  if (hasInvalidRoleConfiguration(user)) return false;
   const roles = getUserRoles(user);
   return (
     roles.includes("superadmin") ||
     roles.includes("super_admin") ||
     roles.includes("head")
+  );
+}
+
+/**
+ * ผู้ใช้ที่สามารถส่งคำขอยืมตรงถึงผู้ดูแล (Caretaker) โดยไม่ต้องผ่านอาจารย์รับทราบ:
+ * เฉพาะ อาจารย์ (teachers), เจ้าหน้าที่/บุคลากร (staff), หัวหน้าภาควิชา (head),
+ * และผู้ดูแลระบบ Borrowly (super_admin / superadmin)
+ *
+ * หมายเหตุ: ยศ `admin` อย่างเดียว (หรือ `admin` + `students`) ไม่สามารถข้ามขั้นอาจารย์ได้
+ * ต้องเลือกอาจารย์ผู้รับทราบตาม flow ปกติ
+ */
+export function canBypassTeacherApproval(user) {
+  if (!user) return false;
+  if (hasInvalidRoleConfiguration(user)) return false;
+  if (isBorrowlyAdmin(user)) return true;
+  const roles = getUserRoles(user);
+  return (
+    roles.includes("teacher") ||
+    roles.includes("teachers") ||
+    roles.includes("staff")
   );
 }

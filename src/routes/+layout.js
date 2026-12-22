@@ -1,6 +1,11 @@
 import { redirect } from "@sveltejs/kit";
 import { get } from "svelte/store";
-import { pb, establishServerSession, isTeacher } from "../lib/pocketbase.js";
+import {
+  pb,
+  establishServerSession,
+  isTeacher,
+  hasInvalidRoleConfiguration,
+} from "../lib/pocketbase.js";
 import { loadAll, user, userType, canAdmin } from "../lib/stores.js";
 
 export const ssr = false;
@@ -14,6 +19,7 @@ function getRedirectTarget(url) {
   const raw = url.searchParams.get("redirect") || "/";
   return raw.startsWith("/") &&
     !raw.startsWith("//") &&
+    !raw.startsWith("/\\") &&
     !raw.startsWith("/login")
     ? raw
     : "/";
@@ -52,7 +58,7 @@ export async function load({ url }) {
         }
       }
     }
-    return { cleanPath, guardFailed: false, guardMessage: "" };
+    return { cleanPath, guardFailed: false, guardMessage: "", roleInvalid: false };
   }
 
   if (!currentUser && !isPublicRoute) {
@@ -63,10 +69,15 @@ export async function load({ url }) {
     throw redirect(307, target);
   }
 
+  const roleInvalid = Boolean(
+    currentUser && !isPublicRoute && hasInvalidRoleConfiguration(currentUser),
+  );
+
   const isTeacherUser = isTeacher(currentUser);
   const guardFailed =
-    (cleanPath === "/approvals" && !isTeacherUser) ||
-    (cleanPath === "/admin" && !isAdmin);
+    !roleInvalid &&
+    ((cleanPath === "/approvals" && !isTeacherUser) ||
+      (cleanPath === "/admin" && !isAdmin));
 
   const guardMessage = guardFailed
     ? cleanPath === "/approvals"
@@ -78,5 +89,6 @@ export async function load({ url }) {
     cleanPath,
     guardFailed,
     guardMessage,
+    roleInvalid,
   };
 }

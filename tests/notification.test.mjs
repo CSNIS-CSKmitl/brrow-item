@@ -81,3 +81,18 @@ test("staff borrows: notifies super_admin directly", async () => {
     "super2@kmitl.ac.th",
   ]);
 });
+
+test("admin-only borrows: still notifies selected teacher AND super_admin", async () => {
+  const pb = createMockPb(mockUsers);
+  const recipients = await resolveLoanRecipients(pb, {
+    event: "created",
+    borrower: mockUsers[5],
+    teacherEmail: "teacher@kmitl.ac.th",
+  });
+
+  assert.deepEqual(recipients.sort(), [
+    "super1@kmitl.ac.th",
+    "super2@kmitl.ac.th",
+    "teacher@kmitl.ac.th",
+  ]);
+});
