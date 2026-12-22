@@ -8,6 +8,7 @@
     LogOut,
     Menu,
     Package,
+    PackageCheck,
     Shield,
     User,
     UserRound,
@@ -101,6 +102,7 @@
         {/if}
         {#if canAdmin}
           <a class="rounded-lg px-3.5 py-1.5 transition-colors {activeClass('/admin', path)}" href="/admin">แอดมิน</a>
+          <a class="rounded-lg px-3.5 py-1.5 transition-colors {activeClass('/admin/borrowed', path)}" href="/admin/borrowed">กำลังยืมอยู่</a>
         {/if}
       </nav>
 
@@ -210,6 +212,17 @@
                     </span>
                     <ChevronRight size={13} class="text-muted-foreground" />
                   </a>
+                  <a
+                    href="/admin/borrowed"
+                    class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-foreground/80 hover:bg-muted hover:text-foreground transition"
+                    on:click={() => (profileOpen = false)}
+                  >
+                    <span class="flex items-center gap-2.5">
+                      <PackageCheck size={15} class="text-emerald-600" />
+                      กำลังยืมอยู่ / รอรับคืน
+                    </span>
+                    <ChevronRight size={13} class="text-muted-foreground" />
+                  </a>
                 {/if}
 
                 <div class="my-1.5 border-t border-border"></div>
@@ -246,6 +259,7 @@
         {/if}
         {#if canAdmin}
           <a class="rounded-lg px-3 py-2 {activeClass('/admin', path)} hover:bg-card" href="/admin">แอดมิน</a>
+          <a class="rounded-lg px-3 py-2 {activeClass('/admin/borrowed', path)} hover:bg-card" href="/admin/borrowed">กำลังยืมอยู่</a>
         {/if}
       </nav>
     {/if}

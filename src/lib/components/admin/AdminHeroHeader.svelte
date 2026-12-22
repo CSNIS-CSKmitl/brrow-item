@@ -1,11 +1,13 @@
 <script>
-  import { Clock3, Download, Package, PackageOpen, Plus } from '@lucide/svelte';
+  import { Clock3, Download, Package, PackageCheck, PackageOpen, Plus } from '@lucide/svelte';
 
   let {
     activeMainTab = 'requests',
     isRealtime = false,
     canManageItems = false,
     pendingActionCount = 0,
+    borrowedRequestsCount = 0,
+    overdueBorrowedCount = 0,
     itemsCount = 0,
     filteredRequestsCount = 0,
     returnedRequestsCount = 0,
@@ -86,6 +88,19 @@
           </span>
         {/if}
       </button>
+
+      <a
+        href="/admin/borrowed"
+        class="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold text-muted-foreground transition-all hover:bg-card/70 hover:text-foreground active:scale-[0.98]"
+      >
+        <PackageCheck size={16} class="text-emerald-600" />
+        <span>กำลังยืมอยู่ / รอรับคืน</span>
+        {#if borrowedRequestsCount > 0}
+          <span class="rounded-full px-2 py-0.5 text-[11px] font-bold font-mono tabular-nums {overdueBorrowedCount > 0 ? 'bg-destructive/15 text-destructive' : 'bg-emerald-100 text-emerald-800'}">
+            {borrowedRequestsCount}
+          </span>
+        {/if}
+      </a>
 
       {#if canManageItems}
         <button

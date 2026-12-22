@@ -1,5 +1,6 @@
 <script>
   import { onMount, onDestroy } from 'svelte';
+  import { goto } from '$app/navigation';
   import { slide } from 'svelte/transition';
   import {
     AdminStats,
@@ -28,6 +29,9 @@
     filterRequestsByTimeRange,
     filterRequestsByDrilldown,
     isAwaitingPickup,
+    isActivelyBorrowed,
+    isPreAdminStage,
+    isRequestOverdue,
   } from '../../lib/admin-stats.js';
   import { getAdminDashboardState, updateAdminDashboardState } from '../../lib/admin-dashboard-state.js';
 
@@ -138,6 +142,8 @@
   let rangeRequests = $derived(filterRequestsByTimeRange(requests, selectedRange));
   let pendingRequests = $derived(rangeRequests.filter((r) => r.status === 'pending_caretaker'));
   let pendingPickupRequests = $derived(rangeRequests.filter((r) => isAwaitingPickup(r)));
+  let borrowedRequests = $derived(rangeRequests.filter((r) => isActivelyBorrowed(r)));
+  let overdueBorrowedCount = $derived(borrowedRequests.filter((r) => isRequestOverdue(r)).length);
   let returnedRequests = $derived(rangeRequests.filter((r) => r.status === 'returned'));
 
   let activeStats = $derived(
@@ -149,7 +155,20 @@
   );
 
   let filteredRequests = $derived(
-    filterRequestsByDrilldown(rangeRequests, requestFilter).filter((r) => r.status !== 'returned'),
+    filterRequestsByDrilldown(rangeRequests, requestFilter).filter(
+      (r) =>
+        r.status !== 'returned' &&
+        !isActivelyBorrowed(r) &&
+        !isPreAdminStage(r),
+    ),
+  );
+  let adminQueueTotalCount = $derived(
+    rangeRequests.filter(
+      (r) =>
+        r.status !== 'returned' &&
+        !isActivelyBorrowed(r) &&
+        !isPreAdminStage(r),
+    ).length,
   );
 
   let displayedItems = $derived(
@@ -171,6 +190,14 @@
   }
 
   function handleDrilldown(filterKey) {
+    if (filterKey === 'approved') {
+      void goto('/admin/borrowed');
+      return;
+    }
+    if (filterKey === 'overdue') {
+      void goto('/admin/borrowed?filter=overdue');
+      return;
+    }
     activeMainTab = 'requests';
     requestFilter = filterKey;
   }
@@ -411,6 +438,8 @@
     {isRealtime}
     {canManageItems}
     pendingActionCount={pendingRequests.length + pendingPickupRequests.length}
+    borrowedRequestsCount={borrowedRequests.length}
+    {overdueBorrowedCount}
     itemsCount={$items.length}
     filteredRequestsCount={filteredRequests.length}
     returnedRequestsCount={returnedRequests.length}
@@ -430,8 +459,9 @@
     <AdminRequestsQueue
       requests={filteredRequests}
       allItems={$items}
-      rangeRequestsCount={rangeRequests.length}
+      rangeRequestsCount={adminQueueTotalCount}
       returnedRequestsCount={returnedRequests.length}
+      borrowedRequestsCount={borrowedRequests.length}
       {requestFilter}
       {hasLoadedRequests}
       {statsLoading}

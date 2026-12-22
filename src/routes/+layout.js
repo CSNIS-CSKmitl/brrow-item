@@ -77,7 +77,7 @@ export async function load({ url }) {
   const guardFailed =
     !roleInvalid &&
     ((cleanPath === "/approvals" && !isTeacherUser) ||
-      (cleanPath === "/admin" && !isAdmin));
+      ((cleanPath === "/admin" || cleanPath.startsWith("/admin/")) && !isAdmin));
 
   const guardMessage = guardFailed
     ? cleanPath === "/approvals"

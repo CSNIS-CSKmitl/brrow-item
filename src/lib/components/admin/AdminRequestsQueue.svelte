@@ -1,6 +1,6 @@
 <script>
   import { slide } from 'svelte/transition';
-  import { Check, Download, PackageOpen, RotateCcw, X } from '@lucide/svelte';
+  import { Check, Download, PackageCheck, PackageOpen, RotateCcw, X } from '@lucide/svelte';
   import { Button } from '#lib/components/ui';
   import { LoanItemsList, LoanStepper } from '#lib/components/loans';
   import { CaretakerPickupPanel } from '#lib/components/pickup';
@@ -13,6 +13,7 @@
     allItems = [],
     rangeRequestsCount = 0,
     returnedRequestsCount = 0,
+    borrowedRequestsCount = 0,
     requestFilter = 'all',
     hasLoadedRequests = false,
     statsLoading = false,
@@ -104,6 +105,15 @@
             >
               ดูคำขอทั้งหมด ({rangeRequestsCount})
             </button>
+          {/if}
+          {#if borrowedRequestsCount > 0}
+            <a
+              href="/admin/borrowed"
+              class="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-100 transition"
+            >
+              <PackageCheck size={14} />
+              ดูรายการกำลังยืมอยู่ ({borrowedRequestsCount})
+            </a>
           {/if}
           {#if returnedRequestsCount > 0 && requestFilter !== 'returned'}
             <button

@@ -136,6 +136,32 @@ export function isActivelyBorrowed(request) {
 }
 
 /**
+ * Requests that have not reached the caretaker/admin stage (Steps 1–2):
+ * - pending_teacher (รออาจารย์รับทราบ)
+ * - rejected at teacher stage (อาจารย์ไม่อนุมัติ / teacherComment set)
+ * - cancelled before reaching caretaker
+ * Hidden from the Admin queue while remaining visible to students (/requests) and teachers (/approvals).
+ */
+export function isPreAdminStage(request) {
+  if (!request) return false;
+  if (request.status === "pending_teacher") return true;
+  if (
+    request.status === "rejected" &&
+    Boolean(String(request.teacherComment || "").trim())
+  ) {
+    return true;
+  }
+  if (
+    request.status === "cancelled" &&
+    !request.caretaker &&
+    !request.approvedAt
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
  * Check whether a loan request is currently overdue.
  * Only actively borrowed loans (not awaiting pickup, returned, or rejected) past their dueDate are overdue.
  */

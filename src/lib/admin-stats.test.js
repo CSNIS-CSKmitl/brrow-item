@@ -9,6 +9,7 @@ import {
   filterRequestsByDrilldown,
   isRequestOverdue,
   isReturnedOnTime,
+  isPreAdminStage,
   computeRequestTrend,
   computeAdminStats,
 } from "./admin-stats.js";
@@ -285,4 +286,23 @@ test("computeAdminStats calculates popular equipment, on-time return rate, overd
     count: 3,
   });
   assert.equal(stats.trend.length, 7);
+});
+
+test("isPreAdminStage hides Steps 1–2 requests from admin queue without hiding caretaker-stage items", () => {
+  assert.equal(isPreAdminStage({ status: "pending_teacher" }), true);
+  assert.equal(
+    isPreAdminStage({ status: "rejected", teacherComment: "โปรดส่งอาจารย์ที่ปรึกษา" }),
+    true,
+  );
+  assert.equal(isPreAdminStage({ status: "cancelled" }), true);
+  assert.equal(isPreAdminStage({ status: "pending_caretaker" }), false);
+  assert.equal(
+    isPreAdminStage({ status: "rejected", adminComment: "ของหมด" }),
+    false,
+  );
+  assert.equal(
+    isPreAdminStage({ status: "approved", pickup_status: "pending_user_select" }),
+    false,
+  );
+  assert.equal(isPreAdminStage({ status: "returned" }), false);
 });
