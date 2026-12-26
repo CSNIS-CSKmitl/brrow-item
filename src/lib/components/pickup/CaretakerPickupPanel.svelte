@@ -197,7 +197,7 @@
           {/if}
         </div>
         {#if canManage}
-          <div class="flex flex-col items-end gap-2">
+          <div class="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:items-end">
             <Button variant="outline" size="sm" disabled={busy} on:click={handleMarkPickedUp}>
               <PackageCheck size={14} /> {busy ? 'กำลังบันทึก...' : 'บันทึกรับของแล้ว'}
             </Button>

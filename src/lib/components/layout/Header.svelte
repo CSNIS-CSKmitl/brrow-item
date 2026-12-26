@@ -46,12 +46,12 @@
     return 'ผู้ใช้งานระบบ (User)';
   }
 
-  function roleBadgeColor(type) {
-    if (type === 'super_admin' || type === 'superadmin') return 'bg-amber-100 text-amber-800 border-amber-200';
-    if (type === 'admin') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
-    if (type === 'teachers') return 'bg-blue-100 text-blue-800 border-blue-200';
-    if (type === 'students') return 'bg-purple-100 text-purple-800 border-purple-200';
-    return 'bg-muted text-muted-foreground border-border';
+  function roleDotColor(type) {
+    if (type === 'super_admin' || type === 'superadmin') return 'bg-amber-500';
+    if (type === 'admin') return 'bg-emerald-500';
+    if (type === 'teachers') return 'bg-blue-500';
+    if (type === 'students') return 'bg-muted-foreground';
+    return 'bg-muted-foreground';
   }
 
   function formatDate(val) {
@@ -86,32 +86,32 @@
   });
 </script>
 
-<header class="sticky top-0 z-50 border-b border-border bg-background/92 backdrop-blur-md shadow-[0_1px_12px_rgba(23,23,23,0.04)] transition-shadow">
-  <div class="mx-auto max-w-7xl px-5 py-3.5 lg:px-8">
-    <div class="flex items-center justify-between">
-      <a class="flex items-center gap-3 transition-transform active:scale-[0.98]" href="/">
-        <img src="/logocs.png" alt="CS KMITL Logo" class="h-9 w-9 shrink-0 object-contain" />
-        <span class="text-xl font-bold tracking-tight text-foreground">borrowly<span class="text-clay">.</span></span>
+<header class="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-sm">
+  <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between gap-3">
+      <a class="flex shrink-0 items-center gap-2.5" href="/">
+        <img src="/logocs.png" alt="CS KMITL Logo" class="h-7 w-7 shrink-0 object-contain sm:h-8 sm:w-8" />
+        <span class="text-base font-medium tracking-[-0.02em] text-foreground sm:text-lg">borrowly</span>
       </a>
 
-      <nav class="hidden items-center gap-1.5 text-sm font-semibold md:flex">
-        <a class="rounded-lg px-3.5 py-1.5 transition-colors {activeClass('/catalog', path)}" href="/catalog">แคตตาล็อก</a>
-        <a class="rounded-lg px-3.5 py-1.5 transition-colors {activeClass('/requests', path)}" href="/requests">คำขอยืม</a>
+      <nav class="hidden items-center gap-1 text-sm font-medium lg:flex">
+        <a class="whitespace-nowrap rounded-lg px-3 py-1.5 transition-colors {activeClass('/catalog', path)}" href="/catalog">แคตตาล็อก</a>
+        <a class="whitespace-nowrap rounded-lg px-3 py-1.5 transition-colors {activeClass('/requests', path)}" href="/requests">คำขอยืม</a>
         {#if canApprove}
-          <a class="rounded-lg px-3.5 py-1.5 transition-colors {activeClass('/approvals', path)}" href="/approvals">อนุมัติคำขอ</a>
+          <a class="whitespace-nowrap rounded-lg px-3 py-1.5 transition-colors {activeClass('/approvals', path)}" href="/approvals">อนุมัติคำขอ</a>
         {/if}
         {#if canAdmin}
-          <a class="rounded-lg px-3.5 py-1.5 transition-colors {activeClass('/admin', path)}" href="/admin">แอดมิน</a>
-          <a class="rounded-lg px-3.5 py-1.5 transition-colors {activeClass('/admin/borrowed', path)}" href="/admin/borrowed">กำลังยืมอยู่</a>
+          <a class="whitespace-nowrap rounded-lg px-3 py-1.5 transition-colors {activeClass('/admin', path)}" href="/admin">แอดมิน</a>
+          <a class="whitespace-nowrap rounded-lg px-3 py-1.5 transition-colors {activeClass('/admin/borrowed', path)}" href="/admin/borrowed">กำลังยืมอยู่</a>
         {/if}
       </nav>
 
-      <div class="flex items-center gap-2">
-        <button class="icon-btn hidden sm:inline-flex" aria-label="การแจ้งเตือน"><Bell size={19} /></button>
+      <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <button class="icon-btn hidden sm:inline-flex" aria-label="การแจ้งเตือน"><Bell size={17} strokeWidth={1.5} /></button>
 
-        <button class="loan-pill" on:click={onOpenLoans}>
-          <Package size={17} />
-          <span>รายการยืม</span>
+        <button class="loan-pill" aria-label="เปิดรายการยืม" on:click={onOpenLoans}>
+          <Package size={16} strokeWidth={1.5} />
+          <span class="hidden min-[430px]:inline">รายการยืม</span>
           {#if loanCount}
             {#key loanCount}
               <b class="animate-badge-pop">{loanCount}</b>
@@ -122,121 +122,112 @@
         <!-- Profile Button & Option Menu -->
         <div class="relative z-50" bind:this={profileContainer}>
           <button
-            class="icon-btn {profileOpen ? 'border-ring ring-2 ring-ring/20' : ''}"
+            class="icon-btn {profileOpen ? 'border-ring text-foreground bg-raised' : ''}"
             aria-label="โปรไฟล์และตัวเลือกผู้ใช้งาน"
             title="โปรไฟล์และตัวเลือก"
             on:click|stopPropagation={() => (profileOpen = !profileOpen)}
           >
-            <UserRound size={19} />
+            <UserRound size={17} strokeWidth={1.5} />
           </button>
 
           {#if profileOpen}
             <div
-              transition:scale={{ start: 0.94, duration: 160 }}
-              class="absolute right-0 top-[calc(100%+0.75rem)] z-[100] w-72 origin-top-right rounded-2xl border border-border bg-popover p-3 text-popover-foreground shadow-xl backdrop-blur-md"
+              transition:scale={{ start: 0.96, duration: 150 }}
+              class="absolute right-0 top-[calc(100%+0.5rem)] z-[100] w-[min(17rem,calc(100vw-1.5rem))] origin-top-right overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-[0_1px_2px_rgba(0,0,0,0.06)]"
             >
-              <!-- Profile Summary Card -->
-              <div class="flex items-center gap-3 rounded-xl bg-muted/70 p-3 border border-border">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-base shadow-xs">
-                  {($user?.name || $user?.email || 'U').charAt(0).toUpperCase()}
-                </div>
-                <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm font-bold text-foreground">
-                    {$user?.name || $user?.email || 'ผู้ใช้งาน'}
-                  </p>
-                  <p class="truncate text-xs text-muted-foreground">
-                    {$user?.email || '-'}
-                  </p>
-                  <span class="mt-1 inline-block rounded-md border px-2 py-0.5 text-[10px] font-bold {roleBadgeColor($userType)}">
-                    {roleTitle($userType)}
-                  </span>
-                </div>
+              <!-- Profile Summary -->
+              <div class="border-b border-border px-4 py-3">
+                <p class="truncate text-sm font-medium text-foreground">
+                  {$user?.name || $user?.email || 'ผู้ใช้งาน'}
+                </p>
+                <p class="truncate text-xs text-muted-foreground">
+                  {$user?.email || '-'}
+                </p>
+                <p class="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span class="inline-block h-1.5 w-1.5 shrink-0 rounded-full {roleDotColor($userType)}"></span>
+                  <span class="truncate">{roleTitle($userType)}</span>
+                </p>
               </div>
 
               <!-- Options List -->
-              <div class="mt-2 space-y-1">
-                <!-- Option 1: View Profile Details -->
+              <div class="p-1.5">
                 <button
                   type="button"
-                  class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-foreground/80 hover:bg-muted hover:text-foreground transition"
+                  class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium text-foreground/85 hover:bg-muted hover:text-foreground transition-colors"
                   on:click={() => {
                     profileOpen = false;
                     showProfileModal = true;
                   }}
                 >
-                  <span class="flex items-center gap-2.5">
-                    <User size={15} class="text-info" />
+                  <span class="flex items-center gap-2">
+                    <User size={15} strokeWidth={1.5} class="text-muted-foreground" />
                     ข้อมูลโปรไฟล์
                   </span>
-                  <ChevronRight size={13} class="text-muted-foreground" />
+                  <ChevronRight size={13} strokeWidth={1.5} class="text-muted-foreground" />
                 </button>
 
-                <!-- Option 2: My Loan Requests -->
                 <a
                   href="/requests"
-                  class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-foreground/80 hover:bg-muted hover:text-foreground transition"
+                  class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium text-foreground/85 hover:bg-muted hover:text-foreground transition-colors"
                   on:click={() => (profileOpen = false)}
                 >
-                  <span class="flex items-center gap-2.5">
-                    <Clock3 size={15} class="text-info" />
+                  <span class="flex items-center gap-2">
+                    <Clock3 size={15} strokeWidth={1.5} class="text-muted-foreground" />
                     คำขอยืมของฉัน
                   </span>
-                  <ChevronRight size={13} class="text-muted-foreground" />
+                  <ChevronRight size={13} strokeWidth={1.5} class="text-muted-foreground" />
                 </a>
 
-                <!-- Option 3: Approvals (Teacher or Admin) -->
                 {#if canApprove}
                   <a
                     href="/approvals"
-                    class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-foreground/80 hover:bg-muted hover:text-foreground transition"
+                    class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium text-foreground/85 hover:bg-muted hover:text-foreground transition-colors"
                     on:click={() => (profileOpen = false)}
                   >
-                    <span class="flex items-center gap-2.5">
-                      <Package size={15} class="text-info" />
+                    <span class="flex items-center gap-2">
+                      <Package size={15} strokeWidth={1.5} class="text-muted-foreground" />
                       อนุมัติคำขอยืม
                     </span>
-                    <ChevronRight size={13} class="text-muted-foreground" />
+                    <ChevronRight size={13} strokeWidth={1.5} class="text-muted-foreground" />
                   </a>
                 {/if}
 
-                <!-- Option 4: Admin Management (Superadmin) -->
                 {#if canAdmin}
                   <a
                     href="/admin"
-                    class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-foreground/80 hover:bg-muted hover:text-foreground transition"
+                    class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium text-foreground/85 hover:bg-muted hover:text-foreground transition-colors"
                     on:click={() => (profileOpen = false)}
                   >
-                    <span class="flex items-center gap-2.5">
-                      <Shield size={15} class="text-info" />
+                    <span class="flex items-center gap-2">
+                      <Shield size={15} strokeWidth={1.5} class="text-muted-foreground" />
                       ระบบผู้ดูแล (Admin)
                     </span>
-                    <ChevronRight size={13} class="text-muted-foreground" />
+                    <ChevronRight size={13} strokeWidth={1.5} class="text-muted-foreground" />
                   </a>
                   <a
                     href="/admin/borrowed"
-                    class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-foreground/80 hover:bg-muted hover:text-foreground transition"
+                    class="flex w-full items-center justify-between rounded-lg px-2.5 py-2 text-left text-xs font-medium text-foreground/85 hover:bg-muted hover:text-foreground transition-colors"
                     on:click={() => (profileOpen = false)}
                   >
-                    <span class="flex items-center gap-2.5">
-                      <PackageCheck size={15} class="text-emerald-600" />
+                    <span class="flex items-center gap-2">
+                      <PackageCheck size={15} strokeWidth={1.5} class="text-muted-foreground" />
                       กำลังยืมอยู่ / รอรับคืน
                     </span>
-                    <ChevronRight size={13} class="text-muted-foreground" />
+                    <ChevronRight size={13} strokeWidth={1.5} class="text-muted-foreground" />
                   </a>
                 {/if}
 
-                <div class="my-1.5 border-t border-border"></div>
+                <div class="my-1 border-t border-border"></div>
 
-                <!-- Option 5: Logout -->
                 <button
                   type="button"
-                  class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold text-destructive hover:bg-destructive/10 transition"
+                  class="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-destructive hover:bg-destructive/10 transition-colors"
                   on:click={() => {
                     profileOpen = false;
                     onLogout();
                   }}
                 >
-                  <LogOut size={15} />
+                  <LogOut size={15} strokeWidth={1.5} />
                   ออกจากระบบ
                 </button>
               </div>
@@ -244,22 +235,22 @@
           {/if}
         </div>
 
-        <button class="icon-btn md:hidden" aria-label="เมนู" aria-expanded={menuOpen} on:click={() => (menuOpen = !menuOpen)}>
-          <Menu size={19} />
+        <button class="icon-btn lg:hidden" aria-label="เมนู" aria-expanded={menuOpen} on:click={() => (menuOpen = !menuOpen)}>
+          <Menu size={17} strokeWidth={1.5} />
         </button>
       </div>
     </div>
 
     {#if menuOpen}
-      <nav class="mt-4 grid gap-1 border-t border-border pt-3 text-sm font-medium md:hidden">
-        <a class="rounded-lg px-3 py-2 {activeClass('/catalog', path)} hover:bg-card" href="/catalog">แคตตาล็อก</a>
-        <a class="rounded-lg px-3 py-2 {activeClass('/requests', path)} hover:bg-card" href="/requests">คำขอยืม</a>
+      <nav class="mt-3 grid gap-1 border-t border-border pt-3 text-sm font-medium lg:hidden">
+        <a class="flex min-h-10 items-center rounded-lg px-3 py-2 {activeClass('/catalog', path)}" href="/catalog" on:click={() => (menuOpen = false)}>แคตตาล็อก</a>
+        <a class="flex min-h-10 items-center rounded-lg px-3 py-2 {activeClass('/requests', path)}" href="/requests" on:click={() => (menuOpen = false)}>คำขอยืม</a>
         {#if canApprove}
-          <a class="rounded-lg px-3 py-2 {activeClass('/approvals', path)} hover:bg-card" href="/approvals">อนุมัติคำขอ</a>
+          <a class="flex min-h-10 items-center rounded-lg px-3 py-2 {activeClass('/approvals', path)}" href="/approvals" on:click={() => (menuOpen = false)}>อนุมัติคำขอ</a>
         {/if}
         {#if canAdmin}
-          <a class="rounded-lg px-3 py-2 {activeClass('/admin', path)} hover:bg-card" href="/admin">แอดมิน</a>
-          <a class="rounded-lg px-3 py-2 {activeClass('/admin/borrowed', path)} hover:bg-card" href="/admin/borrowed">กำลังยืมอยู่</a>
+          <a class="flex min-h-10 items-center rounded-lg px-3 py-2 {activeClass('/admin', path)}" href="/admin" on:click={() => (menuOpen = false)}>แอดมิน</a>
+          <a class="flex min-h-10 items-center rounded-lg px-3 py-2 {activeClass('/admin/borrowed', path)}" href="/admin/borrowed" on:click={() => (menuOpen = false)}>กำลังยืมอยู่</a>
         {/if}
       </nav>
     {/if}
@@ -268,80 +259,65 @@
 
 <!-- Detailed Profile Modal -->
 {#if showProfileModal}
-  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs">
-    <div class="w-full max-w-md rounded-3xl border border-border bg-card p-6 text-card-foreground shadow-2xl">
-      <div class="flex items-center justify-between border-b border-border pb-4">
-        <div class="flex items-center gap-2.5">
-          <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-info">
-            <User size={18} />
-          </div>
-          <div>
-            <h3 class="text-lg font-bold text-foreground leading-tight">ข้อมูลโปรไฟล์</h3>
-            <p class="text-xs text-muted-foreground">รายละเอียดบัญชีผู้ใช้งานของคุณ</p>
-          </div>
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-border bg-card text-card-foreground">
+      <div class="flex items-center justify-between border-b border-border px-5 py-4">
+        <div class="flex items-center gap-2">
+          <User size={18} strokeWidth={1.5} class="text-muted-foreground" />
+          <h3 class="text-base font-medium tracking-[-0.02em] text-foreground">ข้อมูลโปรไฟล์</h3>
         </div>
         <button
           type="button"
-          class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground hover:bg-muted transition"
+          class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          aria-label="ปิดหน้าต่าง"
           on:click={() => (showProfileModal = false)}
         >
-          <X size={16} />
+          <X size={16} strokeWidth={1.5} />
         </button>
       </div>
 
-      <div class="mt-5 space-y-4">
-        <!-- Avatar & Name banner -->
-        <div class="flex items-center gap-4 rounded-2xl bg-muted/60 p-4 border border-border">
-          <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground text-xl font-bold shadow-xs">
-            {($user?.name || $user?.email || 'U').charAt(0).toUpperCase()}
-          </div>
-          <div class="min-w-0 flex-1">
-            <h4 class="truncate text-base font-bold text-foreground">{$user?.name || $user?.email}</h4>
-            <p class="truncate text-xs text-muted-foreground">{$user?.email}</p>
-            <span class="mt-1.5 inline-block rounded-md border px-2.5 py-0.5 text-xs font-bold {roleBadgeColor($userType)}">
-              {roleTitle($userType)}
-            </span>
-          </div>
+      <div class="px-5 py-4">
+        <div class="border-b border-border pb-4">
+          <h4 class="truncate text-lg font-medium tracking-[-0.02em] text-foreground">{$user?.name || $user?.email}</h4>
+          <p class="mt-0.5 truncate text-xs text-muted-foreground">{$user?.email}</p>
+          <p class="mt-2 flex items-center gap-1.5 text-xs text-foreground">
+            <span class="inline-block h-1.5 w-1.5 rounded-full {roleDotColor($userType)}"></span>
+            {roleTitle($userType)}
+          </p>
         </div>
 
-        <!-- Details List -->
-        <div class="space-y-2.5 text-xs">
-          <div class="flex justify-between rounded-xl bg-muted/40 px-3.5 py-2.5 border border-border">
-            <span class="font-medium text-muted-foreground">ชื่อ-นามสกุล</span>
-            <span class="font-bold text-foreground">{$user?.name || '-'}</span>
+        <dl class="divide-y divide-border text-xs">
+          <div class="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <dt class="shrink-0 text-muted-foreground">ชื่อ-นามสกุล</dt>
+            <dd class="break-words font-medium text-foreground sm:text-right">{$user?.name || '-'}</dd>
           </div>
-
-          <div class="flex justify-between rounded-xl bg-muted/40 px-3.5 py-2.5 border border-border">
-            <span class="font-medium text-muted-foreground">อีเมล</span>
-            <span class="font-bold text-foreground">{$user?.email || '-'}</span>
+          <div class="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <dt class="shrink-0 text-muted-foreground">อีเมล</dt>
+            <dd class="break-all font-medium text-foreground sm:text-right">{$user?.email || '-'}</dd>
           </div>
-
-          <div class="flex justify-between rounded-xl bg-muted/40 px-3.5 py-2.5 border border-border">
-            <span class="font-medium text-muted-foreground">ชื่อผู้ใช้ (Username)</span>
-            <span class="font-mono font-bold text-foreground">{$user?.username || '-'}</span>
+          <div class="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <dt class="shrink-0 text-muted-foreground">ชื่อผู้ใช้ (Username)</dt>
+            <dd class="break-all font-mono text-foreground sm:text-right">{$user?.username || '-'}</dd>
           </div>
-
-          <div class="flex justify-between rounded-xl bg-muted/40 px-3.5 py-2.5 border border-border">
-            <span class="font-medium text-muted-foreground">บทบาทในระบบ</span>
-            <span class="font-bold text-info">{roleTitle($userType)}</span>
+          <div class="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <dt class="shrink-0 text-muted-foreground">บทบาทในระบบ</dt>
+            <dd class="font-medium text-foreground sm:text-right">{roleTitle($userType)}</dd>
           </div>
-
-          <div class="flex justify-between rounded-xl bg-muted/40 px-3.5 py-2.5 border border-border">
-            <span class="font-medium text-muted-foreground">รหัสผู้ใช้งาน (ID)</span>
-            <span class="font-mono text-[11px] text-muted-foreground">{$user?.id || '-'}</span>
+          <div class="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <dt class="shrink-0 text-muted-foreground">รหัสผู้ใช้งาน (ID)</dt>
+            <dd class="break-all font-mono text-[11px] tabular-nums text-muted-foreground sm:text-right">{$user?.id || '-'}</dd>
           </div>
-
-          <div class="flex justify-between rounded-xl bg-muted/40 px-3.5 py-2.5 border border-border">
-            <span class="font-medium text-muted-foreground">วันที่สร้างบัญชี</span>
-            <span class="font-bold text-foreground">{formatDate($user?.created)}</span>
+          <div class="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <dt class="shrink-0 text-muted-foreground">วันที่สร้างบัญชี</dt>
+            <dd class="font-medium tabular-nums text-foreground sm:text-right">{formatDate($user?.created)}</dd>
           </div>
-        </div>
+        </dl>
       </div>
 
-      <div class="mt-6 flex justify-end">
+      <div class="flex justify-end border-t border-border px-5 py-3">
         <button
           type="button"
-          class="rounded-xl border border-input bg-secondary px-5 py-2 text-xs font-bold text-secondary-foreground hover:bg-muted transition"
+          class="rounded-lg border border-border bg-secondary px-4 py-1.5 text-xs font-medium text-secondary-foreground hover:bg-muted transition-colors"
           on:click={() => (showProfileModal = false)}
         >
           ปิดหน้าต่าง

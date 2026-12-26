@@ -31,24 +31,24 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <div class="inline-flex rounded-xl bg-muted p-1 gap-1">
+      <div class="inline-flex max-w-full gap-1 overflow-x-auto rounded-xl bg-muted p-1">
         <button
           type="button"
-          class="rounded-lg px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] {itemFilter === 'all' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}"
+          class="min-h-8 shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] {itemFilter === 'all' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}"
           onclick={() => (itemFilter = 'all')}
         >
           ทั้งหมด ({items.length})
         </button>
         <button
           type="button"
-          class="rounded-lg px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] {itemFilter === 'active' ? 'bg-emerald-600 text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'}"
+          class="min-h-8 shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] {itemFilter === 'active' ? 'bg-emerald-600 text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'}"
           onclick={() => (itemFilter = 'active')}
         >
           เปิดให้ยืม ({activeCount})
         </button>
         <button
           type="button"
-          class="rounded-lg px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] {itemFilter === 'archived' ? 'bg-amber-600 text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'}"
+          class="min-h-8 shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition active:scale-[0.97] {itemFilter === 'archived' ? 'bg-amber-600 text-white shadow-xs' : 'text-muted-foreground hover:text-foreground'}"
           onclick={() => (itemFilter = 'archived')}
         >
           ซ่อนแล้ว ({archivedCount})
@@ -152,7 +152,7 @@
           </div>
 
           <!-- Card Action Footer -->
-          <div class="flex items-center justify-end gap-2 border-t border-border pt-3">
+          <div class="flex flex-wrap items-center justify-end gap-2 border-t border-border pt-3">
             {#if item.is_active === false}
               <button
                 type="button"

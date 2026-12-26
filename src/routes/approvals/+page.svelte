@@ -141,7 +141,7 @@
   }
 </script>
 
-<main class="mx-auto max-w-5xl px-5 py-12 lg:px-8">
+<main class="mx-auto max-w-5xl px-4 py-8 sm:px-5 sm:py-12 lg:px-8">
   <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center mb-8">
     <div>
       <p class="eyebrow"><Clock3 size={14} /> LOAN WORKFLOW</p>
@@ -155,10 +155,10 @@
   </div>
 
   <!-- Filter Tabs (Pending, History, All) -->
-  <div class="mb-6 flex flex-wrap items-center gap-2 border-b border-border pb-3">
+  <div class="mb-6 flex flex-nowrap items-center gap-2 overflow-x-auto border-b border-border pb-3 sm:flex-wrap sm:overflow-visible">
     <button
       type="button"
-      class="rounded-xl px-4 py-2 text-sm font-bold transition {activeTab === 'pending' ? 'bg-amber-600 text-white shadow-sm' : 'bg-card text-muted-foreground hover:bg-muted'}"
+      class="min-h-10 shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition {activeTab === 'pending' ? 'bg-amber-600 text-white shadow-sm' : 'bg-card text-muted-foreground hover:bg-muted'}"
       onclick={() => (activeTab = 'pending')}
     >
       รอ อจ. รับทราบ
@@ -169,7 +169,7 @@
 
     <button
       type="button"
-      class="rounded-xl px-4 py-2 text-sm font-bold transition {activeTab === 'history' ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-card text-muted-foreground hover:bg-muted'}"
+      class="min-h-10 shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition {activeTab === 'history' ? 'bg-primary text-primary-foreground shadow-sm' : 'bg-card text-muted-foreground hover:bg-muted'}"
       onclick={() => (activeTab = 'history')}
     >
       <History size={14} class="inline -mt-0.5 mr-1" />
@@ -181,7 +181,7 @@
 
     <button
       type="button"
-      class="rounded-xl px-4 py-2 text-sm font-bold transition {activeTab === 'all' ? 'bg-foreground text-background shadow-sm' : 'bg-card text-muted-foreground hover:bg-muted'}"
+      class="min-h-10 shrink-0 whitespace-nowrap rounded-xl px-4 py-2 text-sm font-bold transition {activeTab === 'all' ? 'bg-foreground text-background shadow-sm' : 'bg-card text-muted-foreground hover:bg-muted'}"
       onclick={() => (activeTab = 'all')}
     >
       ทั้งหมด

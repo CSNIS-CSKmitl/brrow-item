@@ -84,14 +84,14 @@
 </script>
 
 {#if (request?.status === 'pending_teacher' || request?.status === 'pending_caretaker') && request?.pickup_date && request?.pickup_slot}
-  <div class="mt-3 rounded-xl border border-border bg-muted/40 px-4 py-3 text-xs">
+  <div class="mt-3 border-t border-border pt-3 text-xs">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <span class="inline-flex items-center gap-1.5 font-bold text-foreground">
-        <CalendarClock size={14} class="text-info" />
-        เวลานัดรับที่เลือกไว้: <span class="text-info">{scheduleText}</span>
+      <span class="inline-flex items-center gap-1.5 font-medium text-foreground">
+        <CalendarClock size={14} strokeWidth={1.5} class="text-muted-foreground" />
+        เวลานัดรับที่เลือกไว้: <span class="font-mono tabular-nums text-accent-ink">{scheduleText}</span>
       </span>
-      <span class="inline-flex items-center gap-1 font-semibold text-muted-foreground">
-        <MapPin size={12} />
+      <span class="inline-flex items-center gap-1 text-muted-foreground">
+        <MapPin size={12} strokeWidth={1.5} />
         {PICKUP_LOCATION}
       </span>
     </div>
@@ -101,20 +101,20 @@
     <p class="mt-1 text-muted-foreground">หลังผู้ดูแลอนุมัติคำขอแล้ว จะทำการยืนยันเวลานัดรับนี้อีกครั้ง</p>
   </div>
 {:else if request?.status === 'approved'}
-  <div class="mt-4 rounded-xl border border-border bg-muted/40 p-4 text-sm">
+  <div class="mt-3 border-t border-border pt-3 text-sm">
     <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 font-bold text-foreground text-xs">
-          <CalendarClock size={15} class="text-info" />
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+          <CalendarClock size={14} strokeWidth={1.5} class="text-muted-foreground" />
           การนัดรับอุปกรณ์
         </span>
-        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-bold {meta.badgeClass}">
+        <span class="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
           <span class="h-1.5 w-1.5 rounded-full {meta.dotClass}"></span>
           {meta.label || 'รอเลือกเวลานัดรับ'}
         </span>
       </div>
-      <span class="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
-        <MapPin size={13} />
+      <span class="inline-flex items-center gap-1 text-xs text-muted-foreground">
+        <MapPin size={13} strokeWidth={1.5} />
         {PICKUP_LOCATION}
       </span>
     </div>
@@ -189,7 +189,7 @@
                   {#each MORNING_SLOTS as slot}
                     <button
                       type="button"
-                      class="rounded-lg border px-2 py-1.5 text-xs font-mono font-semibold transition {pickupSlot === slot
+                      class="min-h-9 rounded-lg border px-2 py-1.5 font-mono text-xs font-semibold transition {pickupSlot === slot
                         ? 'border-accent bg-accent text-accent-foreground shadow-xs'
                         : 'border-border bg-muted/40 text-foreground hover:border-accent hover:bg-muted'}"
                       on:click={() => {
@@ -215,7 +215,7 @@
                   {#each AFTERNOON_SLOTS as slot}
                     <button
                       type="button"
-                      class="rounded-lg border px-2 py-1.5 text-xs font-mono font-semibold transition {pickupSlot === slot
+                      class="min-h-9 rounded-lg border px-2 py-1.5 font-mono text-xs font-semibold transition {pickupSlot === slot
                         ? 'border-accent bg-accent text-accent-foreground shadow-xs'
                         : 'border-border bg-muted/40 text-foreground hover:border-accent hover:bg-muted'}"
                       on:click={() => {
@@ -280,20 +280,23 @@
         <p class="mt-1 text-[11px] text-indigo-700">ระบบจะส่งอีเมลแจ้งเตือนทันทีเมื่อผู้ดูแลยืนยันเวลาหรือขอเปลี่ยนเวลาครับ</p>
       </div>
     {:else if pickupStatus === 'confirmed'}
-      <div class="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/80 p-3 text-xs text-emerald-950">
-        <p class="font-bold text-emerald-900">✅ ยืนยันเวลานัดรับอุปกรณ์เรียบร้อยแล้ว</p>
-        <p class="mt-1">
-          วันเวลานัดรับ: <b class="text-sm">{scheduleText}</b>
+      <div class="mt-3 rounded-lg bg-muted/50 px-3.5 py-2.5 text-xs text-foreground">
+        <p class="flex items-center gap-1.5 font-medium">
+          <Check size={14} strokeWidth={1.75} class="text-success" />
+          ยืนยันเวลานัดรับอุปกรณ์แล้ว
         </p>
-        <p class="mt-0.5">สถานที่: <b>{PICKUP_LOCATION}</b></p>
+        <p class="mt-1 text-muted-foreground">
+          วันเวลานัดรับ: <span class="font-mono font-medium tabular-nums text-foreground">{scheduleText}</span>
+        </p>
+        <p class="mt-0.5 text-muted-foreground">สถานที่: <span class="text-foreground">{PICKUP_LOCATION}</span></p>
         {#if request.pickup_note}
-          <p class="mt-0.5 text-emerald-800">หมายเหตุ: {request.pickup_note}</p>
+          <p class="mt-0.5 text-muted-foreground">หมายเหตุ: {request.pickup_note}</p>
         {/if}
       </div>
     {:else if pickupStatus === 'picked_up'}
-      <div class="mt-3 flex items-center gap-2 rounded-lg border border-teal-200 bg-teal-50/80 px-3 py-2 text-xs font-semibold text-teal-900">
-        <PackageCheck size={15} />
-        รับอุปกรณ์ ณ {PICKUP_LOCATION} เรียบร้อยแล้ว {#if scheduleText !== '-'}({scheduleText}){/if}
+      <div class="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+        <PackageCheck size={15} strokeWidth={1.5} class="text-success" />
+        <span>รับอุปกรณ์ ณ {PICKUP_LOCATION} แล้ว {#if scheduleText !== '-'}<span class="font-mono tabular-nums">({scheduleText})</span>{/if}</span>
       </div>
     {/if}
   </div>

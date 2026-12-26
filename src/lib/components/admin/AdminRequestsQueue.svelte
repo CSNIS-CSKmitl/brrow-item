@@ -130,9 +130,9 @@
   {/if}
 
   {#each requests as request (request.id)}
-    <article class="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm">
+    <article class="rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-5">
       <div class="flex flex-col justify-between gap-4 md:flex-row md:items-start">
-        <div class="space-y-1.5 flex-1">
+        <div class="min-w-0 flex-1 space-y-1.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
               <h2 class="font-bold text-foreground">คำขอของ {request.borrowerName}</h2>
@@ -158,10 +158,10 @@
 
           <LoanItemsList {request} {allItems} />
           <LoanStepper {request} />
-          <p class="pt-1.5 text-base font-semibold text-foreground/80">
-            กำหนดเวลาคืน: <b class="text-lg font-extrabold text-foreground">{formatDateTime(request.dueDate)}</b>
+          <p class="pt-1.5 text-sm font-semibold text-foreground/80 sm:text-base">
+            กำหนดเวลาคืน: <b class="text-base font-extrabold text-foreground sm:text-lg">{formatDateTime(request.dueDate)}</b>
           </p>
-          <p class="text-sm text-muted-foreground">อีเมล: {request.email}</p>
+          <p class="break-words text-sm text-muted-foreground">อีเมล: {request.email}</p>
           <p class="text-sm text-muted-foreground">ผู้ส่งคำขอ: {request.expand?.requester?.name || request.borrowerName || '-'}</p>
 
           {#if request.note}
@@ -206,17 +206,17 @@
             <p class="mt-0.5 text-[11px] text-amber-700">คำขอนี้ยังต้องรออาจารย์รับทราบ ผู้ดูแลยังไม่สามารถอนุมัติได้</p>
           </div>
         {:else if request.status === 'pending_caretaker'}
-          <div class="flex flex-wrap gap-2.5 self-start">
+          <div class="flex w-full flex-wrap gap-2.5 self-start md:w-auto">
             <button
               type="button"
-              class="inline-flex items-center gap-2 rounded-xl bg-destructive px-5 py-3 text-base font-bold text-destructive-foreground shadow-sm hover:opacity-90 active:scale-[0.98] transition"
+              class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-destructive px-4 py-2.5 text-sm font-bold text-destructive-foreground shadow-sm transition hover:opacity-90 active:scale-[0.98] sm:flex-none sm:px-5 sm:py-3 sm:text-base"
               onclick={() => onStartReject(request)}
             >
               <X size={18} /> ของหมด
             </button>
             <button
               type="button"
-              class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-base font-bold text-white shadow-sm hover:bg-emerald-700 active:scale-[0.98] transition"
+              class="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700 active:scale-[0.98] sm:flex-none sm:px-6 sm:py-3 sm:text-base"
               onclick={() => onStartApprove(request)}
             >
               <Check size={18} /> เจ้าหน้าที่รับทราบ

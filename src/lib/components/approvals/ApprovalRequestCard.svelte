@@ -65,9 +65,9 @@
   }
 </script>
 
-<article class="rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm">
+<article class="rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-5">
   <div class="flex flex-col justify-between gap-4 md:flex-row md:items-start">
-    <div class="space-y-1.5">
+    <div class="min-w-0 flex-1 space-y-1.5">
       <div class="flex flex-wrap items-center gap-2">
         <h2 class="font-bold text-foreground">คำขอของ {request.borrowerName}</h2>
         <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold {getStatusBadgeClass(request.status)}">
@@ -83,7 +83,7 @@
           เวลานัดรับที่เสนอ: <b class="text-foreground">{formatPickupSchedule(request)}</b> ({PICKUP_LOCATION})
         </p>
       {/if}
-      <p class="text-sm text-muted-foreground pt-1">
+      <p class="break-words pt-1 text-sm text-muted-foreground">
         กำหนดเวลาคืน: <b class="text-foreground">{formatDateTime(request.dueDate)}</b> · อีเมล: {request.email}
       </p>
       {#if request.approvedAt}
@@ -164,10 +164,10 @@
         {#each requestItems(request) as itemOrId}
           {@const itemId = typeof itemOrId === 'object' ? itemOrId.id : itemOrId}
           {@const item = typeof itemOrId === 'object' ? itemOrId : allItems.find((entry) => entry.id === itemId)}
-          <label class="flex items-center justify-between gap-3 rounded-lg bg-card p-2 text-sm">
-            <span>{item?.name || itemName(itemId)}</span>
+          <label class="flex min-w-0 items-center justify-between gap-3 rounded-lg bg-card p-2 text-sm">
+            <span class="min-w-0 truncate">{item?.name || itemName(itemId)}</span>
             <input
-              class="w-20 rounded-lg border border-input bg-card p-2 text-center"
+              class="w-20 shrink-0 rounded-lg border border-input bg-card p-2 text-center"
               type="number"
               min="1"
               max={Math.max(1, Number(item?.available) || 99)}

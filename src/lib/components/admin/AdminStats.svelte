@@ -89,14 +89,14 @@
     </div>
     <div class="flex flex-wrap items-center gap-2">
       <div
-        class="flex flex-wrap rounded-xl bg-secondary p-1"
+        class="flex max-w-full flex-nowrap overflow-x-auto rounded-xl bg-secondary p-1 sm:flex-wrap"
         role="group"
         aria-label="เลือกช่วงเวลา"
       >
         {#each TIME_RANGES as range}
           <button
             type="button"
-            class="rounded-lg px-3 py-1.5 text-xs font-bold transition {selectedRange ===
+            class="min-h-8 shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition {selectedRange ===
             range.value
               ? 'bg-primary text-primary-foreground shadow-sm'
               : 'text-muted-foreground hover:bg-card'}"
@@ -214,7 +214,7 @@
     </div>
 
     <div
-      class="grid gap-4 border-t border-border p-5 lg:grid-cols-[1.35fr_1fr]"
+      class="grid gap-4 border-t border-border p-4 sm:p-5 lg:grid-cols-[1.35fr_1fr]"
     >
       <AdminStatsTrendCard
         trend={safeTrend}

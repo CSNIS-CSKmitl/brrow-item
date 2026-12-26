@@ -18,7 +18,7 @@
   } = $props();
 </script>
 
-<section class="mb-7 rounded-2xl border border-border bg-card p-5 text-card-foreground sm:p-6 shadow-xs">
+<section class="mb-7 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-xs sm:p-6">
   <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
     <div>
       <div class="flex flex-wrap items-center gap-2">
@@ -74,10 +74,10 @@
 
   <!-- Main Segmented Navigation Tabs -->
   <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
-    <div class="inline-flex rounded-xl bg-muted p-1 gap-1">
+    <div class="flex w-full gap-1 overflow-x-auto rounded-xl bg-muted p-1 sm:inline-flex sm:w-auto">
       <button
         type="button"
-        class="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-all active:scale-[0.98] {activeMainTab === 'requests' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}"
+        class="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-bold transition-all active:scale-[0.98] sm:px-4 {activeMainTab === 'requests' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}"
         onclick={() => onTabChange('requests')}
       >
         <Clock3 size={16} class={activeMainTab === 'requests' ? 'text-primary' : ''} />
@@ -91,7 +91,7 @@
 
       <a
         href="/admin/borrowed"
-        class="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold text-muted-foreground transition-all hover:bg-card/70 hover:text-foreground active:scale-[0.98]"
+        class="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-bold text-muted-foreground transition-all hover:bg-card/70 hover:text-foreground active:scale-[0.98] sm:px-4"
       >
         <PackageCheck size={16} class="text-emerald-600" />
         <span>กำลังยืมอยู่ / รอรับคืน</span>
@@ -105,7 +105,7 @@
       {#if canManageItems}
         <button
           type="button"
-          class="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-bold transition-all active:scale-[0.98] {activeMainTab === 'items' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}"
+          class="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-bold transition-all active:scale-[0.98] sm:px-4 {activeMainTab === 'items' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}"
           onclick={() => onTabChange('items')}
         >
           <Package size={16} class={activeMainTab === 'items' ? 'text-primary' : ''} />

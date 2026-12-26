@@ -7,7 +7,7 @@
   } = $props();
 </script>
 
-<div class="rounded-2xl border border-border bg-card p-5 text-card-foreground">
+<div class="min-w-0 rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-5">
   <div class="flex items-center justify-between">
     <div>
       <h3 class="text-sm font-bold text-foreground">แนวโน้มคำขอ</h3>

@@ -183,8 +183,8 @@
   }}
 />
 
-<main class="mx-auto max-w-7xl px-5 py-8 lg:px-8 animate-fade-in-up">
-  <section class="mb-7 rounded-2xl border border-border bg-card p-5 text-card-foreground sm:p-6 shadow-xs">
+<main class="mx-auto max-w-7xl px-4 py-6 sm:px-5 sm:py-8 lg:px-8 animate-fade-in-up">
+  <section class="mb-7 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-xs sm:p-6">
     <div class="flex flex-col justify-between gap-4 md:flex-row md:items-center">
       <div>
         <div class="flex flex-wrap items-center gap-2">
@@ -235,10 +235,10 @@
 
     <!-- Filters & Search -->
     <div class="mt-5 flex flex-col justify-between gap-3 border-t border-border pt-4 sm:flex-row sm:items-center">
-      <div class="inline-flex rounded-xl bg-muted p-1 gap-1 self-start">
+      <div class="inline-flex max-w-full gap-1 self-start overflow-x-auto rounded-xl bg-muted p-1">
         <button
           type="button"
-          class="flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-bold transition-all {activeFilter === 'all' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}"
+          class="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-bold transition-all {activeFilter === 'all' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'}"
           onclick={() => (activeFilter = 'all')}
         >
           <PackageCheck size={15} class={activeFilter === 'all' ? 'text-emerald-600' : ''} />
@@ -249,7 +249,7 @@
         </button>
         <button
           type="button"
-          class="flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-bold transition-all {activeFilter === 'overdue' ? 'bg-card text-destructive shadow-xs' : 'text-muted-foreground hover:text-foreground'}"
+          class="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-sm font-bold transition-all {activeFilter === 'overdue' ? 'bg-card text-destructive shadow-xs' : 'text-muted-foreground hover:text-foreground'}"
           onclick={() => (activeFilter = 'overdue')}
         >
           <AlertTriangle size={15} class={overdueRequests.length > 0 ? 'text-destructive' : ''} />

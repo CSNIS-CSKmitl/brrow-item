@@ -52,8 +52,8 @@
     }
   }
 </script>
-<main class="grid min-h-[calc(100dvh-5rem)] place-items-center bg-muted/50 px-5 py-12">
-  <div class="w-full max-w-md rounded-3xl border border-border bg-card p-8 text-card-foreground shadow-soft">
+<main class="grid min-h-[calc(100dvh-5rem)] place-items-center bg-muted/50 px-4 py-8 sm:px-5 sm:py-12">
+  <div class="w-full max-w-md rounded-3xl border border-border bg-card p-5 text-card-foreground shadow-soft sm:p-8">
     <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
       <Package size={24} />
     </div>

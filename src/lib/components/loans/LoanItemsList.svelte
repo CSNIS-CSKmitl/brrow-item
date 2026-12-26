@@ -36,41 +36,39 @@
 </script>
 
 {#if resolvedItems.length > 0}
-  <div class="mt-2">
-    <p class="text-xs font-semibold text-muted-foreground mb-1.5">อุปกรณ์ที่ขอยืม ({resolvedItems.length} รายการ)</p>
-    <div class="flex flex-wrap gap-2">
+  <div>
+    <p class="mb-2 text-xs text-muted-foreground">อุปกรณ์ที่ขอยืม (<span class="tabular-nums">{resolvedItems.length}</span> รายการ)</p>
+    <ul class="divide-y divide-border/70">
       {#each resolvedItems as item (item.id)}
-        <div class="flex items-center gap-2.5 rounded-xl border border-border bg-muted/40 px-2.5 py-2 pr-3 shadow-2xs">
-          {#if item.image && !failedImages[item.id]}
-            <img
-              src={item.image}
-              alt={item.name}
-              class="h-12 w-12 shrink-0 rounded-lg border border-border bg-card object-contain p-0.5"
-              loading="lazy"
-              decoding="async"
-              on:error={() => {
-                failedImages = { ...failedImages, [item.id]: true };
-              }}
-            />
-          {:else}
-            <div class="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-border bg-card text-muted-foreground">
-              <Package size={20} />
-            </div>
-          {/if}
-          <div class="min-w-0">
-            <p class="truncate text-sm font-bold text-foreground max-w-[200px] sm:max-w-[240px]" title={item.name}>{item.name}</p>
-            <div class="mt-0.5 flex items-center gap-1.5">
+        <li class="flex items-center justify-between gap-3 py-2">
+          <div class="flex min-w-0 items-center gap-3">
+            {#if item.image && !failedImages[item.id]}
+              <img
+                src={item.image}
+                alt={item.name}
+                class="h-10 w-10 shrink-0 rounded-md bg-muted/60 object-contain p-0.5"
+                loading="lazy"
+                decoding="async"
+                on:error={() => {
+                  failedImages = { ...failedImages, [item.id]: true };
+                }}
+              />
+            {:else}
+              <div class="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-muted/60 text-muted-foreground">
+                <Package size={16} strokeWidth={1.5} />
+              </div>
+            {/if}
+            <div class="min-w-0">
+              <p class="truncate text-sm font-medium text-foreground" title={item.name}>{item.name}</p>
               {#if item.category}
-                <span class="truncate text-[11px] text-muted-foreground max-w-[140px]">{item.category}</span>
+                <p class="truncate text-xs text-muted-foreground">{item.category}</p>
               {/if}
-              <span class="inline-flex items-center rounded-md bg-secondary px-1.5 py-0.5 text-[11px] font-bold text-primary border border-border">
-                × {item.qty}
-              </span>
             </div>
           </div>
-        </div>
+          <span class="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">× {item.qty}</span>
+        </li>
       {/each}
-    </div>
+    </ul>
   </div>
 {:else}
   <p class="text-sm text-muted-foreground">ของที่ขอยืม: -</p>

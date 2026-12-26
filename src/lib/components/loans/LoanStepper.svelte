@@ -59,46 +59,48 @@
   ];
 </script>
 
-<div class="mt-3 rounded-xl border border-border bg-muted/40 p-3">
-  <div class="flex items-center justify-between gap-1">
+<div class="mt-3 border-t border-border pt-3">
+  <div class="flex flex-col gap-2 md:flex-row md:items-start md:justify-between md:gap-1">
     {#each steps as label, idx}
       {@const done = idx < currentStep && !isRejected && !isCancelled}
       {@const active = idx === currentStep}
-      <div class="flex flex-1 items-center gap-1.5 min-w-0">
-        <div class="flex flex-col items-center gap-1 shrink-0">
+      <div class="flex min-w-0 flex-1 items-start gap-2 md:items-center md:gap-1.5">
+        <div class="flex min-w-0 flex-row items-start gap-2.5 md:w-full md:flex-col md:items-center md:gap-1">
           <span
-            class="flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold transition
+            class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[10px] font-medium tabular-nums md:mt-0
               {isRejected && active
                 ? 'bg-destructive text-destructive-foreground'
                 : isCancelled && active
                   ? 'bg-muted-foreground text-background'
                   : done
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-success text-white'
                     : active
-                      ? 'bg-amber-500 text-white ring-2 ring-amber-200'
+                      ? 'bg-warning text-white'
                       : 'bg-muted text-muted-foreground'}"
           >
             {done ? '✓' : idx + 1}
           </span>
-          <span
-            class="text-xs text-center {active ? 'text-foreground font-bold' : 'font-medium text-muted-foreground'}"
-          >
-            {label}
-          </span>
-          {#if stepSubtexts[idx]}
-            <span class="text-xs text-muted-foreground text-center leading-snug break-words">
-              {stepSubtexts[idx]}
+          <div class="flex min-w-0 flex-col md:items-center">
+            <span
+              class="text-xs leading-snug md:text-center {active ? 'font-medium text-foreground' : 'text-muted-foreground'}"
+            >
+              {label}
             </span>
-          {/if}
+            {#if stepSubtexts[idx]}
+              <span class="break-words font-mono text-[11px] leading-snug tabular-nums text-muted-foreground md:text-center">
+                {stepSubtexts[idx]}
+              </span>
+            {/if}
+          </div>
         </div>
         {#if idx < steps.length - 1}
-          <div class="h-0.5 flex-1 mb-4 {done ? 'bg-emerald-500' : 'bg-border'}"></div>
+          <div class="mt-2.5 hidden h-px flex-1 md:block {done ? 'bg-success' : 'bg-border'}"></div>
         {/if}
       </div>
     {/each}
   </div>
 
-  <div class="mt-2 border-t border-border pt-2 text-xs font-semibold text-foreground/80">
-    สถานะถัดไป: <span class="text-foreground">{nextActionText}</span>
-  </div>
+  <p class="mt-3 text-xs text-muted-foreground">
+    สถานะถัดไป: <span class="font-medium text-foreground">{nextActionText}</span>
+  </p>
 </div>
