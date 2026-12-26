@@ -29,7 +29,6 @@
   import {
     isActivelyBorrowed,
     isRequestOverdue,
-    parseDueDate,
   } from '../../../lib/admin-stats.js';
   import {
     getAdminDashboardState,
@@ -106,12 +105,9 @@
   let borrowedRequests = $derived.by(() => {
     const list = requests.filter((r) => isActivelyBorrowed(r));
     return list.sort((a, b) => {
-      const aOverdue = isRequestOverdue(a) ? 0 : 1;
-      const bOverdue = isRequestOverdue(b) ? 0 : 1;
-      if (aOverdue !== bOverdue) return aOverdue - bOverdue;
-      const aDue = parseDueDate(a.dueDate)?.getTime() ?? Number.MAX_SAFE_INTEGER;
-      const bDue = parseDueDate(b.dueDate)?.getTime() ?? Number.MAX_SAFE_INTEGER;
-      return aDue - bDue;
+      const aCreated = Date.parse(a.created || '') || 0;
+      const bCreated = Date.parse(b.created || '') || 0;
+      return bCreated - aCreated;
     });
   });
 
