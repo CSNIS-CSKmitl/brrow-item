@@ -235,9 +235,11 @@
           {/if}
         </div>
 
-        <button class="icon-btn lg:hidden" aria-label="เมนู" aria-expanded={menuOpen} on:click={() => (menuOpen = !menuOpen)}>
-          <Menu size={17} strokeWidth={1.5} />
-        </button>
+        <div class="lg:hidden">
+          <button class="icon-btn" aria-label="เมนู" aria-expanded={menuOpen} on:click={() => (menuOpen = !menuOpen)}>
+            <Menu size={17} strokeWidth={1.5} />
+          </button>
+        </div>
       </div>
     </div>
 
